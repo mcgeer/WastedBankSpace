@@ -34,8 +34,8 @@ import net.runelite.api.ItemID;
 
 @Getter
 public enum ElnockInquisitor implements StorableItem {
-    BUTTERFLY_NET(ItemID.BUTTERFLY_NET),
-    MAGIC_BUTTERFLY_NET(ItemID.MAGIC_BUTTERFLY_NET),
+    BUTTERFLY_NET(ItemID.INSECT_NET),
+    MAGIC_BUTTERFLY_NET(ItemID.MAGIC_INSECT_NET),
     IMPLING_JAR(ItemID.IMPLING_JAR),
     IMP_REPELLENT(ItemID.IMP_REPELLENT);
     private final int itemID;
