@@ -39,9 +39,9 @@ import com.wastedbankspace.ui.overlay.StorageItemOverlay;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.*;
-import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuOpened;
+import net.runelite.api.events.ScriptCallbackEvent;
 import net.runelite.api.widgets.InterfaceID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetUtil;
@@ -351,6 +351,33 @@ public class WastedBankSpacePlugin extends Plugin
 		{
 			isBankOpen = false;
 			log.debug("isBankOpen set to false");
+		}
+	}
+
+	@Subscribe
+	public void onScriptCallbackEvent(ScriptCallbackEvent event)
+	{
+		if (!"bankSearchFilter".equals(event.getEventName()))
+		{
+			return;
+		}
+
+		int[] intStack = client.getIntStack();
+		int intStackSize = client.getIntStackSize();
+		Object[] objectStack = client.getObjectStack();
+		int objectStackSize = client.getObjectStackSize();
+
+		final String search = objectStack[objectStackSize - 1].toString().toLowerCase().trim();
+		if (!search.equals("waste") && !search.equals("wasted"))
+		{
+			return;
+		}
+
+		final int itemId = itemManager.canonicalize(intStack[intStackSize - 1]);
+		if (enabledItems.contains(itemId) && !ignoredItemIds.contains(itemId))
+		{
+			// Mark item as matching the bank search filter
+			intStack[intStackSize - 2] = 1;
 		}
 	}
 
