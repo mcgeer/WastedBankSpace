@@ -34,8 +34,11 @@ import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.ui.overlay.tooltip.TooltipManager;
+import net.runelite.client.util.ImageUtil;
+import net.runelite.client.util.LinkBrowser;
 import net.runelite.client.util.Text;
 
 import javax.swing.*;
@@ -45,7 +48,9 @@ import javax.swing.text.Document;
 import java.awt.*;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
@@ -60,6 +65,14 @@ import java.util.stream.Collectors;
 @Slf4j
 public class WastedBankSpacePanel extends PluginPanel
 {
+	static final String DISCORD_URL = "https://discord.gg/c85DK83jWx";
+	static final String GITHUB_URL = "https://github.com/mcgeer/WastedBankSpace";
+	static final String DISCORD_TOOLTIP = "Wasted Bank Space on Discord: ask a question, make a suggestion or report a bug";
+	static final String GITHUB_TOOLTIP = "Wasted Bank Space on GitHub: code, bug reports and requests";
+	/** The logos fit this square, keeping their proportions (the brands forbid distorting them) */
+	static final int LINK_ICON_SIZE = 16;
+	private static final int LINK_BUTTON_SIZE = 24;
+
 	private final WastedBankSpaceConfig config;
 	private final JTextArea filtersEditor;
 	private final JLabel numberOfItemsText;
@@ -90,6 +103,22 @@ public class WastedBankSpacePanel extends PluginPanel
 		c.weightx = 1;
 		c.gridx = 0;
 		c.gridy = 0;
+
+		/* TITLE, WITH THE DISCORD AND GITHUB BUTTONS */
+		JLabel title = new JLabel("Wasted Bank Space");
+		title.setFont(FontManager.getRunescapeBoldFont());
+		title.setForeground(Color.WHITE);
+		JPanel links = new JPanel(new GridLayout(1, 2, 4, 0));
+		links.setOpaque(false);
+		links.add(link("discord_white.png", "discord_blurple.png", DISCORD_TOOLTIP, DISCORD_URL));
+		links.add(link("github_white.png", "github_green.png", GITHUB_TOOLTIP, GITHUB_URL));
+		JPanel titleRow = new JPanel(new BorderLayout());
+		titleRow.setOpaque(false);
+		titleRow.setBorder(new EmptyBorder(0, 0, 8, 0));
+		titleRow.add(title, BorderLayout.WEST);
+		titleRow.add(links, BorderLayout.EAST);
+		add(titleRow, c);
+		c.gridy++;
 
 		/* FILTERS */
 		JLabel filtersLabel = new JLabel("Filters");
@@ -186,6 +215,64 @@ public class WastedBankSpacePanel extends PluginPanel
 			c.gridy++;
 		}
 
+	}
+
+	/**
+	 * A 24 px black square with a brand's white logo that turns to its color on hover, opening the link in the
+	 * browser, as in the owner's other plugins.
+	 */
+	private static JLabel link(String restingFile, String hoverFile, String tooltip, String url)
+	{
+		BufferedImage restingLogo = logo(restingFile);
+		ImageIcon resting = new ImageIcon(restingLogo);
+		ImageIcon hovered = new ImageIcon(logoLike(hoverFile, restingLogo));
+		JLabel label = new JLabel(resting);
+		label.setOpaque(true);
+		label.setBackground(Color.BLACK);
+		label.setHorizontalAlignment(JLabel.CENTER);
+		Dimension size = new Dimension(LINK_BUTTON_SIZE, LINK_BUTTON_SIZE);
+		label.setPreferredSize(size);
+		label.setMinimumSize(size);
+		label.setMaximumSize(size);
+		label.setToolTipText(tooltip);
+		label.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		label.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mouseClicked(MouseEvent e)
+			{
+				LinkBrowser.browse(url);
+			}
+
+			@Override
+			public void mouseEntered(MouseEvent e)
+			{
+				label.setIcon(hovered);
+			}
+
+			@Override
+			public void mouseExited(MouseEvent e)
+			{
+				label.setIcon(resting);
+			}
+		});
+		return label;
+	}
+
+	/** A brand logo scaled to fit {@link #LINK_ICON_SIZE} square, keeping its proportions */
+	static BufferedImage logo(String file)
+	{
+		BufferedImage image = ImageUtil.loadImageResource(WastedBankSpacePanel.class, file);
+		double scale = Math.min((double) LINK_ICON_SIZE / image.getWidth(), (double) LINK_ICON_SIZE / image.getHeight());
+		return ImageUtil.resizeImage(image, Math.max(1, (int) Math.round(image.getWidth() * scale)),
+			Math.max(1, (int) Math.round(image.getHeight() * scale)));
+	}
+
+	/** The other version of a logo at exactly the size of the first, so hovering never shifts it by a pixel */
+	static BufferedImage logoLike(String file, BufferedImage like)
+	{
+		return ImageUtil.resizeImage(ImageUtil.loadImageResource(WastedBankSpacePanel.class, file), like.getWidth(),
+			like.getHeight());
 	}
 
 	public void setWastedBankSpaceItems(Set<Integer> item_ids)
