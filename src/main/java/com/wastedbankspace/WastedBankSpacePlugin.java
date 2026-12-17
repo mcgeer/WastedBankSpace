@@ -568,8 +568,9 @@ public class WastedBankSpacePlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
+		// With Mark STASH Unit Items off, the units aren't checked at all; a pending check runs once it's back on
 		// Built units decide which STASH items are flagged under "Only built units"
-		if (stashTracker.onGameTick() && prepared && config.stashUnits()
+		if (config.stashUnits() && stashTracker.onGameTick() && prepared
 			&& config.stashUnitFilter() == StashUnitFilter.BUILT)
 		{
 			recalculateEnabledItems();
