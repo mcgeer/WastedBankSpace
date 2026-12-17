@@ -592,8 +592,15 @@ public enum TreasureChest implements StorableItem {
     SAMURAI_GREAVES(ItemID.SAMURAI_LEGS),
     SAMURAI_SHIRT(ItemID.SAMURAI_TOP),
     SAMURAI_KASA(ItemID.SAMURAI_HAT),
-    SCROLL_SACK(ItemID.SCROLL_SACK);
+    SCROLL_SACK(ItemID.SCROLL_SACK),
     
+    BLACK_PICKAXE(ItemID.BLACK_PICKAXE),
+    BLACK_UNICORN_MASK(ItemID.BLACK_UNICORN_MASK),
+    DRAGON_CHAINBODY_G(ItemID.DRAGON_CHAINBODY_GOLD),
+    THIRD_AGE_FELLING_AXE(ItemID._3A_AXE_2H),
+    ALE_OF_THE_GODS(ItemID.ALE_GODS),
+    DOUBLE_EYE_PATCH(ItemID.DOUBLE_EYE_PATCH),
+    RIGHT_EYE_PATCH(ItemID.EYE_PATCH);
     private final int itemID;
     @Getter
     private final String location = "Treasure Chest";

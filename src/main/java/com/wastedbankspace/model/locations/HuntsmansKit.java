@@ -74,8 +74,12 @@ public enum HuntsmansKit implements StorableItem {
     GUILD_HUNTER_LEGS(ItemID.HG_HUNTER_LEGS),
     GUILD_HUNTER_BOOTS(ItemID.HG_HUNTER_BOOTS),
     RING_OF_PURSUIT(ItemID.RING_OF_PURSUIT),
-    IMPLING_JAR_(ItemID.II_IMPLING_JAR);
+    IMPLING_JAR_(ItemID.II_IMPLING_JAR),
 
+    HORN_OF_PLENTY(ItemID.HORN_OF_PLENTY),
+    HORN_OF_PLENTY_EMPTY(ItemID.HORN_OF_PLENTY_UNCHARGED),
+    GRYPHON_FEATHER(ItemID.GRYPHON_FEATHER),
+    NET_TRAP(ItemID.NET_TRAP);
     private final int itemID;
     @Getter
     private final String location = "Huntsman's Kit";

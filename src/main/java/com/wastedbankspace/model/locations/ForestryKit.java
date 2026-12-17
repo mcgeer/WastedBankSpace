@@ -52,8 +52,9 @@ public enum ForestryKit implements StorableItem {
     MAPLE_LEAVES(ItemID.LEAVES_MAPLE),
     WILLOW_LEAVES(ItemID.LEAVES_WILLOW),
     OAK_LEAVES(ItemID.LEAVES_OAK),
-    LEAVES(ItemID.LEAVES);
+    LEAVES(ItemID.LEAVES),
 
+    WOODCUTTING_CAPE_T(ItemID.SKILLCAPE_WOODCUTTING_TRIMMED);
     private final int itemID;
     @Getter
     private final String location = "Forestry Kit";
