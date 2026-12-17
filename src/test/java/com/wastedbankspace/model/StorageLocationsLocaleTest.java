@@ -128,9 +128,9 @@ public class StorageLocationsLocaleTest
 		{
 			Integer expected = ItemID.INFERNAL_HARPOON;
 
-			assertEquals(expected, StorageLocations.getStorableItemId("infernalharpoon"));
-			assertEquals(expected, StorageLocations.getStorableItemId("INFERNALHARPOON"));
-			assertEquals(expected, StorageLocations.getStorableItemId("InfernalHarpoon"));
+			assertTrue(StorageLocations.getStorableItemIds("infernalharpoon").contains(expected));
+			assertTrue(StorageLocations.getStorableItemIds("INFERNALHARPOON").contains(expected));
+			assertTrue(StorageLocations.getStorableItemIds("InfernalHarpoon").contains(expected));
 		});
 	}
 

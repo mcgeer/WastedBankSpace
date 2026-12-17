@@ -83,6 +83,9 @@ public class WildcardIgnoreListTest
 	private static final int DRAGON_DAGGER_P_PLUS = ItemID.FEATHER;
 	private static final int DRAGON_DAGGER_P = ItemID.FISHING_BAIT;
 	private static final int DRAGON_DAGGER = ItemID.SPIRIT_FLAKES;
+	// Two items with one name, as the 13 Graceful sets share theirs
+	private static final int TWIN_A = ItemID.FLY_FISHING_ROD;
+	private static final int TWIN_B = ItemID.OILY_FISHING_ROD;
 
 	/**
 	 * The names with regex characters, by item id. Every other item keeps {@link ItemNameFixture#nameOf(int)}.
@@ -158,6 +161,13 @@ public class WildcardIgnoreListTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 		});
+	}
+
+	@Test
+	public void aNameUnflagsEveryItemThatHasIt()
+	{
+		assertEquals(ids(TWIN_A, TWIN_B), ignoredAfterApplying("Twin rod"));
+		assertEquals(ids(TWIN_A, TWIN_B), ignoredAfterApplying("*win r*"));
 	}
 
 	@Test
@@ -306,6 +316,8 @@ public class WildcardIgnoreListTest
 		names.put(DRAGON_DAGGER_P_PLUS, "Dragon dagger(p+)");
 		names.put(DRAGON_DAGGER_P, "Dragon dagger(p)");
 		names.put(DRAGON_DAGGER, "Dragon dagger");
+		names.put(TWIN_A, "Twin rod");
+		names.put(TWIN_B, "Twin rod");
 		return Collections.unmodifiableMap(names);
 	}
 

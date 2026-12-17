@@ -66,12 +66,13 @@ public class StorageLocations
 		TreasureChest.class);
 
 	/**
-	 *	modifiedItemNameMap: Maps item name to item ID after cleaning name string.
+	 *	modifiedItemNameMap: Maps item name to every item ID with that name (the 13 Graceful sets share their names, for
+	 *		example) after cleaning name string.
 	 *	Note: Use TreeMap instead of hashmap so that we can use string case-insensitive comparison
 	 *		in order to access values
 	 */
 	@Getter
-	private static final Map<String, Integer> modifiedItemNameMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+	private static final Map<String, Set<Integer>> modifiedItemNameMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
 	static
 	{
@@ -134,7 +135,7 @@ public class StorageLocations
 			itemNameMap.put(id, item_name);
 			// Standardize name's to lowercase and remove spaces for case-insensitive comparison
 			String cleaned_item_name = item_name.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
-			modifiedItemNameMap.put(cleaned_item_name, id);
+			modifiedItemNameMap.computeIfAbsent(cleaned_item_name, name -> new HashSet<>()).add(id);
 		}
 		if (ids.size() == itemNameMap.size())
 		{
@@ -207,8 +208,11 @@ public class StorageLocations
 		return itemNameMap.get(id);
 	}
 
-	public static Integer getStorableItemId(String name)
+	/**
+	 * @return every storable item with this cleaned name, or none
+	 */
+	public static Set<Integer> getStorableItemIds(String name)
 	{
-		return modifiedItemNameMap.get(name);
+		return modifiedItemNameMap.getOrDefault(name, Collections.emptySet());
 	}
 }

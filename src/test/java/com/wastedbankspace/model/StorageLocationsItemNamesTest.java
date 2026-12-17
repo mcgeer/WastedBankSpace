@@ -97,12 +97,12 @@ public class StorageLocationsItemNamesTest
 	@Test
 	public void everyIndexedNameLeadsBackToItsItem()
 	{
-		Map<String, Integer> index = StorageLocations.getModifiedItemNameMap();
+		Map<String, Set<Integer>> index = StorageLocations.getModifiedItemNameMap();
 		for (int itemId : StorageLocations.getItemIdMap().keySet())
 		{
 			// The fixture's names only contain single spaces
 			String cleanedName = ItemNameFixture.nameOf(itemId).toLowerCase().replace(" ", "");
-			assertEquals(Integer.valueOf(itemId), index.get(cleanedName));
+			assertTrue(cleanedName, index.get(cleanedName).contains(itemId));
 		}
 	}
 
@@ -111,15 +111,15 @@ public class StorageLocationsItemNamesTest
 	{
 		Integer expected = ItemID.TRAILBLAZER_HARPOON_NO_INFERNAL;
 
-		assertEquals(expected, StorageLocations.getStorableItemId("dragonharpoon(or)"));
-		assertEquals(expected, StorageLocations.getStorableItemId("DRAGONHARPOON(OR)"));
-		assertEquals(expected, StorageLocations.getStorableItemId("DragonHarpoon(Or)"));
+		assertTrue(StorageLocations.getStorableItemIds("dragonharpoon(or)").contains(expected));
+		assertTrue(StorageLocations.getStorableItemIds("DRAGONHARPOON(OR)").contains(expected));
+		assertTrue(StorageLocations.getStorableItemIds("DragonHarpoon(Or)").contains(expected));
 	}
 
 	@Test
 	public void unknownNameHasNoItemId()
 	{
-		assertNull(StorageLocations.getStorableItemId("notarealitem"));
-		assertNull(StorageLocations.getStorableItemId("harp"));
+		assertTrue(StorageLocations.getStorableItemIds("notarealitem").isEmpty());
+		assertTrue(StorageLocations.getStorableItemIds("harp").isEmpty());
 	}
 }

@@ -62,9 +62,9 @@ public final class ItemNameFixture
 	private static final Map<Integer, String> NAMES = createNames();
 
 	private final Map<Integer, String> savedItemNames;
-	private final Map<String, Integer> savedModifiedItemNames;
+	private final Map<String, Set<Integer>> savedModifiedItemNames;
 
-	private ItemNameFixture(Map<Integer, String> savedItemNames, Map<String, Integer> savedModifiedItemNames)
+	private ItemNameFixture(Map<Integer, String> savedItemNames, Map<String, Set<Integer>> savedModifiedItemNames)
 	{
 		this.savedItemNames = savedItemNames;
 		this.savedModifiedItemNames = savedModifiedItemNames;
@@ -78,8 +78,8 @@ public final class ItemNameFixture
 	public static ItemNameFixture load()
 	{
 		Map<Integer, String> itemNames = itemNameMap();
-		Map<String, Integer> modifiedItemNames = StorageLocations.getModifiedItemNameMap();
-		ItemNameFixture fixture = new ItemNameFixture(new HashMap<>(itemNames), new HashMap<>(modifiedItemNames));
+		Map<String, Set<Integer>> modifiedItemNames = StorageLocations.getModifiedItemNameMap();
+		ItemNameFixture fixture = new ItemNameFixture(new HashMap<>(itemNames), copyOf(modifiedItemNames));
 
 		itemNames.clear();
 		modifiedItemNames.clear();
@@ -105,9 +105,16 @@ public final class ItemNameFixture
 		itemNames.clear();
 		itemNames.putAll(savedItemNames);
 
-		Map<String, Integer> modifiedItemNames = StorageLocations.getModifiedItemNameMap();
+		Map<String, Set<Integer>> modifiedItemNames = StorageLocations.getModifiedItemNameMap();
 		modifiedItemNames.clear();
-		modifiedItemNames.putAll(savedModifiedItemNames);
+		savedModifiedItemNames.forEach((name, ids) -> modifiedItemNames.put(name, new HashSet<>(ids)));
+	}
+
+	private static Map<String, Set<Integer>> copyOf(Map<String, Set<Integer>> names)
+	{
+		Map<String, Set<Integer>> copy = new HashMap<>();
+		names.forEach((name, ids) -> copy.put(name, new HashSet<>(ids)));
+		return copy;
 	}
 
 	/**

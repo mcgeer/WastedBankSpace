@@ -867,14 +867,11 @@ public class WastedBankSpacePlugin extends Plugin
 						/* Check all items against the wildcard regex. */
 						StorageLocations.getModifiedItemNameMap().entrySet().stream()
 								.filter(e -> p.matcher(e.getKey()).matches())
-								.forEach(e -> ignoredItemIds.add(e.getValue()));
+								.forEach(e -> ignoredItemIds.addAll(e.getValue()));
 					}
 					else {
-						/* Do we have a matching name? */
-						Integer itemId = StorageLocations.getStorableItemId(cleanedIgnoredItem);
-						if (itemId != null) {
-							ignoredItemIds.add(itemId);
-						}
+						/* Every item with a matching name: several can share one */
+						ignoredItemIds.addAll(StorageLocations.getStorableItemIds(cleanedIgnoredItem));
 					}
 				}
 			}
