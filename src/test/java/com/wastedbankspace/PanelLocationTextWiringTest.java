@@ -35,6 +35,7 @@ import com.wastedbankspace.model.locations.CapeRack;
 import com.wastedbankspace.model.locations.ForestryKit;
 import com.wastedbankspace.poh.PohStorageTracker;
 import com.wastedbankspace.stash.StashTracker;
+import com.wastedbankspace.ui.BankButton;
 import com.wastedbankspace.ui.WastedBankSpacePanel;
 import net.runelite.api.Client;
 import net.runelite.api.Item;
@@ -47,6 +48,7 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
@@ -137,6 +139,12 @@ public class PanelLocationTextWiringTest
 
 	@Mock
 	private ScheduledExecutorService scheduledExecutorService;
+
+	@Mock
+	private SpriteManager spriteManager;
+
+	@Mock
+	private BankButton bankButton;
 
 	@InjectMocks
 	private WastedBankSpacePlugin plugin;

@@ -77,6 +77,7 @@ public interface WastedBankSpaceConfig extends Config
 	String BANK_TAG_TAB_KEY = "bankTagTab";
 	String BANK_TAG_PLACEHOLDERS_KEY = "bankTagPlaceholders";
 	String SHOW_WASTED_BUTTON_KEY = "showWastedButton";
+	String BANK_BUTTON_KEY = "bankButton";
 	String UPDATE_MESSAGE_KEY = "updateMessage";
 	String LAST_VERSION_KEY = "lastVersion";
 
@@ -667,6 +668,19 @@ public interface WastedBankSpaceConfig extends Config
 		section = bankInterfaceConfig
 	)
 	default boolean hoverBoxIcons()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = BANK_BUTTON_KEY,
+		name = "Wasted Items Button in Bank",
+		description = "A small button in the bank, right of the settings button, that shows only the items wasting"
+			+ " space; click it again to go back. Needs Wasted Bank Tag on.",
+		position = 6,
+		section = bankInterfaceConfig
+	)
+	default boolean bankButton()
 	{
 		return true;
 	}

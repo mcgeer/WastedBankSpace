@@ -136,6 +136,25 @@ public class WastedBankTag
 		return true;
 	}
 
+	/**
+	 * Whether the open bank is showing this tag. Must be called on the client thread.
+	 */
+	public boolean isOpen()
+	{
+		return TAG_NAME.equals(bankTagsService.getActiveTag());
+	}
+
+	/**
+	 * Goes back to the bank from this tag, if it's showing. Must be called on the client thread.
+	 */
+	public void close()
+	{
+		if (isOpen())
+		{
+			bankTagsService.closeBankTag();
+		}
+	}
+
 	private void registerTag()
 	{
 		if (!registered)

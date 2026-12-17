@@ -40,6 +40,7 @@ import com.wastedbankspace.model.stash.StashItem;
 import com.wastedbankspace.model.stash.StashUnit;
 import com.wastedbankspace.model.stash.StashUnitFilter;
 import com.wastedbankspace.stash.StashTracker;
+import com.wastedbankspace.ui.BankButton;
 import com.wastedbankspace.ui.WastedBankSpacePanel;
 import com.wastedbankspace.ui.overlay.OverlayImage;
 import com.wastedbankspace.ui.overlay.StorageItemOverlay;
@@ -52,6 +53,7 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuOpened;
 import net.runelite.api.events.MenuOptionClicked;
+import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.InterfaceID;
@@ -68,6 +70,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDependency;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -118,6 +121,12 @@ public class WastedBankSpacePlugin extends Plugin
 
 	@Inject
 	private WastedBankTag bankTag;
+
+	@Inject
+	private BankButton bankButton;
+
+	@Inject
+	private SpriteManager spriteManager;
 
 	@Inject
 	private PohStorageTracker pohStorage;
@@ -267,6 +276,8 @@ public class WastedBankSpacePlugin extends Plugin
 
 		overlayManager.add(storageItemOverlay);
 		bankTag.startUp();
+		spriteManager.addSpriteOverrides(BankButton.Sprite.values());
+		clientThread.invokeLater(bankButton::update);
 		pohStorage.load();
 		stashTracker.load();
 		prepareWhatsNew();
@@ -307,6 +318,8 @@ public class WastedBankSpacePlugin extends Plugin
 		updateLine = null;
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(storageItemOverlay);
+		clientThread.invokeLater(bankButton::hide);
+		spriteManager.removeSpriteOverrides(BankButton.Sprite.values());
 		bankTag.shutDown();
 
 		navButton = null;
@@ -678,6 +691,9 @@ public class WastedBankSpacePlugin extends Plugin
 		} else if (eventKey.equals(WastedBankSpaceConfig.BANK_TAG_TAB_KEY)
 			|| eventKey.equals(WastedBankSpaceConfig.BANK_TAG_PLACEHOLDERS_KEY)) {
 			clientThread.invokeLater(bankTag::sync);
+			clientThread.invokeLater(bankButton::update);
+		} else if (eventKey.equals(WastedBankSpaceConfig.BANK_BUTTON_KEY)) {
+			clientThread.invokeLater(bankButton::update);
 		} else if (eventKey.equals(WastedBankSpaceConfig.SHOW_WASTED_BUTTON_KEY)) {
 			boolean visible = config.showWastedButton();
 			SwingUtilities.invokeLater(() -> panel.setShowWastedButtonVisible(visible));
@@ -687,6 +703,16 @@ public class WastedBankSpacePlugin extends Plugin
 		} else {
 			//Note this currently is hit when Overlay Image is changed but seems to have no effect on the software
 			log.debug("onConfigChanged(): Event not handled! \nEvent: {}\n", event);
+		}
+	}
+
+	@Subscribe
+	public void onScriptPostFired(ScriptPostFired event)
+	{
+		// The bank has been built or rebuilt, which also clears the widgets added to it when it opens
+		if (event.getScriptId() == ScriptID.BANKMAIN_FINISHBUILDING)
+		{
+			bankButton.update();
 		}
 	}
 
