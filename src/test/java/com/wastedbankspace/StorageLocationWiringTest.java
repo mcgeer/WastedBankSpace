@@ -48,7 +48,6 @@ import org.junit.Test;
 import org.mockito.invocation.InvocationOnMock;
 
 import static com.wastedbankspace.model.StorageLocationEnums.findLocationClasses;
-import static com.wastedbankspace.model.StorageLocationEnums.itemIdsOf;
 import static com.wastedbankspace.model.StorageLocationEnums.locationOf;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -140,25 +139,6 @@ public class StorageLocationWiringTest
 		assertEquals("storage location keys", locations.size(), locationByKey.size());
 	}
 
-	@Test
-	public void eachKeysConfigChangeCategoryHoldsTheItemsOfTheLocationItSwitchesOn() throws Exception
-	{
-		// Start from no categories, so only what initializeItemSets() adds is checked
-		Map<String, Set<Integer>> itemsByCategory = itemsByCategory();
-		itemsByCategory.clear();
-		Method initializeItemSets = WastedBankSpacePlugin.class.getDeclaredMethod("initializeItemSets");
-		initializeItemSets.setAccessible(true);
-		initializeItemSets.invoke(plugin);
-
-		assertEquals("config change categories", WastedBankSpaceConfig.getStorageLocationKeys(),
-			itemsByCategory.keySet());
-		for (Map.Entry<String, Class<?>> entry : locationSwitchedOnByEachKey().entrySet())
-		{
-			assertEquals("items added/removed when " + entry.getKey() + " changes",
-				itemIdsOf(entry.getValue()), itemsByCategory.get(entry.getKey()));
-		}
-	}
-
 	/**
 	 * Switches on each storage location key alone and records which location's enabler turns on.
 	 */
@@ -214,12 +194,6 @@ public class StorageLocationWiringTest
 	private List<StorageLocationEnabler> enablers() throws Exception
 	{
 		return (List<StorageLocationEnabler>) getField(plugin, "storageLocationEnablers");
-	}
-
-	@SuppressWarnings("unchecked")
-	private static Map<String, Set<Integer>> itemsByCategory() throws Exception
-	{
-		return (Map<String, Set<Integer>>) getField(null, "allStorableItemsByCategory");
 	}
 
 	private static Object getField(Object target, String name) throws Exception

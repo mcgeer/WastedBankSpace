@@ -187,7 +187,7 @@ public class WastedBankSpacePanel extends PluginPanel
 			tipTab + "jewelry charges",
 			"3: Make item sets at the ge",
 			"3.1: PHat and Mask can be combined",
-			"4: Clue items in PoH (future update)",
+			"4: Clue items in PoH",
 			"5: Costumes, sets, and capes in PoH",
 			"6: Store bolts in a bolt pouch"
 		};

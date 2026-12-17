@@ -169,7 +169,6 @@ public class WastedBankSpacePlugin extends Plugin
 	private NavigationButton navButton;
 	private WastedBankSpacePanel panel;
 
-	private boolean bisFilterEnabled = false;
 
 	private static boolean prepared = false;
 
@@ -202,25 +201,6 @@ public class WastedBankSpacePlugin extends Plugin
 		new StorageLocationEnabler(() -> config.huntsmansKitStorageCheck(), HuntsmansKit.values())
 	);
 
-
-	/* Note: Static values, will never change once initialized */
-	/**
-	 * All items possible for all storage locations
-	 * Note: Only set once during Initialize
-	 */
-	private static final Set<Integer> allStorableItems = new HashSet<>();
-
-	/**
-	 * Hashmap containing all itemIds per category. Used for enabling/disabling specific categories on config change.
-	 * Note: Only set once during Initialize
-	 */
-	private static final Map<String, Set<Integer>> allStorableItemsByCategory = new HashMap<>();
-
-	/**
-	 * bis (Best in Slot) item ID's as tagged in each respective Storage Location.
-	 * Note: Only set once during Initialize
-	 */
-	private static final Set<Integer> bisItems = new HashSet<>();
 
 	/* The Below Sets are dynamic depending on config change (Panel for Ignore items),
 	 items present in bank, filtered, etc. The overlay reads them every frame on the client thread while the panel
@@ -300,7 +280,6 @@ public class WastedBankSpacePlugin extends Plugin
 						log.debug("Inside switch case for initializing");
 						StorageLocations.prepareStorableItemNames(itemManager);
 						initializeItemSets();
-						bisFilterEnabled = config.bisFilterEnabledCheck();
 						panel.updatePluginFilter();
 						prepared = true;
 						return true;
@@ -333,58 +312,11 @@ public class WastedBankSpacePlugin extends Plugin
 	}
 
 	/**
-	 * Populate data sets/maps at initialization with items ID's for what is storable/bis for fast lookups
-	 * @param enumClass StorableItem child see model.locations
-	 * @param configKey	Key for Storage Location from Plugin Configuration
-	 * @param bisCheck Flag if bis items exist for storage location
-	 * @param <E> enumClass
-	 */
-	private static <E extends Enum<E> & StorableItem> void populateStorageItemIds(
-			Class<E> enumClass, String configKey, boolean bisCheck)
-	{
-		for (E item : enumClass.getEnumConstants())
-		{
-			int itemId = item.getItemID();
-			allStorableItems.add(itemId);
-			allStorableItemsByCategory.computeIfAbsent(configKey, val -> new HashSet<>()).add(itemId);
-			if (bisCheck && item.isBis())
-			{
-				bisItems.add(itemId);
-			}
-		}
-	}
-
-	/**
-	 *	1. populateStorageItemIds for all items at each storage location
-	 * 	2. Update the initial enabledItems
+	 * Works out the initial enabled items and hands them to the bank tag.
 	 * 	Note: this function is called only once for setup purposes
 	 */
 	private void initializeItemSets()
 	{
-		// Get all item ids from each storage category. Those with 'true' contain BIS items and need to identify them.
-		populateStorageItemIds(ArmourCase.class, WastedBankSpaceConfig.ARMOUR_CASE_CHECK_KEY, true);
-		populateStorageItemIds(Bookcase.class, WastedBankSpaceConfig.HOUSE_BOOKCASE_CHECK_KEY, false);
-		populateStorageItemIds(CapeRack.class, WastedBankSpaceConfig.CAPE_RACK_CHECK_KEY, true);
-		populateStorageItemIds(ElnockInquisitor.class, WastedBankSpaceConfig.ELNOCK_INQUISITOR_CHECK_KEY, false);
-		populateStorageItemIds(FancyDressBox.class, WastedBankSpaceConfig.FANCY_DRESS_BOX_KEY, false);
-		populateStorageItemIds(FlamtaerBag.class, WastedBankSpaceConfig.FLAMTAER_BAG_CHECK_KEY, false);
-		populateStorageItemIds(ForestryKit.class, WastedBankSpaceConfig.FORESTRY_KIT_CHECK_KEY, false);
-		populateStorageItemIds(FossilStorage.class, WastedBankSpaceConfig.FOSSIL_STORAGE_CHECK_KEY, false);
-		populateStorageItemIds(HuntsmansKit.class, WastedBankSpaceConfig.HUNTSMANS_KIT_SPACE_CHECK_KEY, false);
-		populateStorageItemIds(MagicWardrobe.class, WastedBankSpaceConfig.MAGIC_WARDROBE_KEY, true);
-		populateStorageItemIds(Graceful.class, WastedBankSpaceConfig.GRACEFUL_CHECK_KEY, false);
-		populateStorageItemIds(MasterScrollBook.class, WastedBankSpaceConfig.MASTER_SCROLL_BOOK_CHECK_KEY, false);
-		populateStorageItemIds(MysteriousStranger.class, WastedBankSpaceConfig.MYSTERIOUS_STRANGER_CHECK_KEY, false);
-		populateStorageItemIds(NightmareZone.class, WastedBankSpaceConfig.NIGHTMARE_ZONE_CHECK_KEY, false);
-		populateStorageItemIds(PetHouse.class, WastedBankSpaceConfig.PET_HOUSE_SPACE_CHECK_KEY, false);
-		populateStorageItemIds(SeedVault.class, WastedBankSpaceConfig.SEED_CHECK_KEY, false);
-		populateStorageItemIds(SpiceRack.class, WastedBankSpaceConfig.SPICE_RACK_CHECK_KEY, false);
-		populateStorageItemIds(SteelKeyRing.class, WastedBankSpaceConfig.STEEL_KEY_RING_CHECK_KEY, false);
-		populateStorageItemIds(TackleBox.class, WastedBankSpaceConfig.TACKLE_BOX_CHECK_KEY, false);
-		populateStorageItemIds(ToolLeprechaun.class, WastedBankSpaceConfig.TOOL_LEP_CHECK_KEY, false);
-		populateStorageItemIds(ToyBox.class, WastedBankSpaceConfig.TOY_BOX_CHECK_KEY, false);
-		populateStorageItemIds(TreasureChest.class, WastedBankSpaceConfig.CLUE_ITEM_CHECK_KEY, false);
-
 		// Initialize the enabled item values
 		recalculateEnabledItems();
 		bankTag.setItems(enabledItems);
