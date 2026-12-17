@@ -37,7 +37,6 @@ import net.runelite.api.EnumComposition;
 import net.runelite.api.GameState;
 import net.runelite.api.MenuAction;
 import net.runelite.api.ScriptEvent;
-import net.runelite.api.ScriptID;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.ItemContainerChanged;
@@ -61,13 +60,13 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Tracks which STASH units the player has built and filled, by asking the game's own STASH check script, the one
- * the POH STASH chart and Watson's noticeboard run.
+ * Tracks which STASH units the player has built and filled, the same way the game's own STASH check script does
+ * ({@link StashUnitCheck}), the one the POH STASH chart and Watson's noticeboard run.
  * <ul>
  * <li>Built units come from varps the client always has.</li>
  * <li>Most units' filled state is in three values the server only sends when the STASH chart or Watson's noticeboard
- * is opened, so the script's answer for them is only fresh then.</li>
- * <li>Some units are tracked in a hidden STASH item container instead, which the script can only read once the
+ * is opened, so the answer for them is only fresh then.</li>
+ * <li>Some units are tracked in a hidden STASH item container instead, which can only be read once the
  * game has sent it.</li>
  * <li>In between, depositing into or withdrawing from a STASH unit updates the unit last clicked.</li>
  * </ul>
@@ -82,7 +81,7 @@ public class StashTracker
 	/** The STASH chart's build script, also run by Watson's noticeboard. Its three arguments are the filled states. */
 	static final int STASH_CHART_BUILD_SCRIPT = 1475;
 	/** Maps the STASH units tracked in the hidden STASH container to their slot in it */
-	static final int CONTAINER_UNITS_ENUM = 1525;
+	static final int CONTAINER_UNITS_ENUM = StashUnitCheck.CONTAINER_UNITS_ENUM;
 	/** Some item containers are also sent with this bit set */
 	private static final int CONTAINER_ID_FLAG = 0x8000;
 	static final String DEPOSIT_MESSAGE = "You deposit your items into the STASH unit.";
@@ -99,6 +98,8 @@ public class StashTracker
 
 	private final Client client;
 	private final ConfigManager configManager;
+	/** Whether a unit is built and filled: {@link StashUnitCheck}, or a stand-in in tests */
+	private final UnitCheck unitCheck;
 
 	// Replaced whole, never modified, as the panel reads them from the Swing thread
 	private volatile Set<StashUnit> builtUnits = Collections.emptySet();
@@ -107,7 +108,7 @@ public class StashTracker
 	private final int[] chartState = new int[3];
 	/** Whether filled units have been saved for this account yet; if not, the saved chart states are the best guess */
 	private boolean filledSaved;
-	/** Set when the chart sends fresh filled states, so the next refresh takes the script's answer for them */
+	/** Set when the chart sends fresh filled states, so the next refresh takes the check's answer for them */
 	private boolean chartOpened;
 	private boolean refreshPending;
 	/** The STASH unit the player last clicked, which a deposit or withdraw message is about */
@@ -116,8 +117,20 @@ public class StashTracker
 	@Inject
 	StashTracker(Client client, ConfigManager configManager)
 	{
+		this(client, configManager, (objectId, state) -> StashUnitCheck.check(client, objectId, state));
+	}
+
+	StashTracker(Client client, ConfigManager configManager, UnitCheck unitCheck)
+	{
 		this.client = client;
 		this.configManager = configManager;
+		this.unitCheck = unitCheck;
+	}
+
+	/** Says whether a STASH unit is built and filled, as two values: built (1 or 0), then filled (1 or 0) */
+	interface UnitCheck
+	{
+		int[] check(int objectId, int[] chartState);
 	}
 
 	/**
@@ -265,27 +278,24 @@ public class StashTracker
 		Set<StashUnit> filled = EnumSet.noneOf(StashUnit.class);
 		for (StashUnit unit : StashUnit.values())
 		{
-			client.runScript(ScriptID.WATSON_STASH_UNIT_CHECK, unit.getObjectId(),
-				chartState[0], chartState[1], chartState[2]);
-			// The script returns (built, filled)
-			int[] results = client.getIntStack();
+			int[] results = unitCheck.check(unit.getObjectId(), chartState);
 			if (results[0] != 1)
 			{
 				continue;
 			}
 			built.add(unit);
 
-			boolean scriptSaysFilled = results[1] == 1;
+			boolean checkSaysFilled = results[1] == 1;
 			boolean inContainer = containerUnits != null && containerUnits.getIntValue(unit.getObjectId()) != -1;
 			boolean isFilled;
 			if (inContainer && !containerLoaded)
 			{
-				// The script can't see the container yet, though a few of these units also use the chart states
-				isFilled = filledUnits.contains(unit) || (chartStatesFresh && scriptSaysFilled);
+				// The check can't see the container yet, though a few of these units also use the chart states
+				isFilled = filledUnits.contains(unit) || (chartStatesFresh && checkSaysFilled);
 			}
 			else if (inContainer || chartStatesFresh)
 			{
-				isFilled = scriptSaysFilled;
+				isFilled = checkSaysFilled;
 			}
 			else
 			{

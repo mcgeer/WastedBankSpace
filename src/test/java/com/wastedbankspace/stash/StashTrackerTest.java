@@ -92,7 +92,6 @@ public class StashTrackerTest
 	private final Map<Integer, int[]> scriptAnswers = new HashMap<>();
 	/** The chart states each run of the STASH check script was given, by object id */
 	private final Map<Integer, int[]> scriptChartStates = new HashMap<>();
-	private final int[] intStack = new int[2];
 	private int scriptRuns;
 
 	private Client client;
@@ -104,19 +103,12 @@ public class StashTrackerTest
 	{
 		client = mock(Client.class);
 		when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
-		when(client.getIntStack()).thenReturn(intStack);
-		doAnswer(invocation ->
+		StashTracker.UnitCheck unitCheck = (objectId, chartState) ->
 		{
-			Object[] args = invocation.getArguments();
-			assertEquals(ScriptID.WATSON_STASH_UNIT_CHECK, args[0]);
-			int objectId = (Integer) args[1];
-			scriptChartStates.put(objectId, new int[]{(Integer) args[2], (Integer) args[3], (Integer) args[4]});
-			int[] answer = scriptAnswers.getOrDefault(objectId, new int[]{0, 0});
-			intStack[0] = answer[0];
-			intStack[1] = answer[1];
+			scriptChartStates.put(objectId, chartState.clone());
 			scriptRuns++;
-			return null;
-		}).when(client).runScript(any(Object[].class));
+			return scriptAnswers.getOrDefault(objectId, new int[]{0, 0}).clone();
+		};
 
 		containerUnits = mock(EnumComposition.class);
 		when(containerUnits.getIntValue(anyInt())).thenReturn(-1);
@@ -132,7 +124,7 @@ public class StashTrackerTest
 			return null;
 		}).when(configManager).setRSProfileConfiguration(eq(WastedBankSpaceConfig.GROUP), anyString(), any());
 
-		tracker = new StashTracker(client, configManager);
+		tracker = new StashTracker(client, configManager, unitCheck);
 	}
 
 	// region loading
