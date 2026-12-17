@@ -37,36 +37,51 @@ final class WhatsNew
 	static final String VERSION = "1.1";
 
 	/**
-	 * What this release brings, in a few words. Rewritten for every release; leave it empty for a release not worth
-	 * a line (a fix, a wording change) and nothing is said.
+	 * What this release brings, in a sentence or two, ending with its own full stop. Rewritten for every release;
+	 * leave it empty for a release not worth a line (a fix, a wording change) and nothing is said.
 	 */
-	static final String NOTE = "hover a flagged item to see every place it can go, show only your wasted items with"
-		+ " one click, and mark STASH unit and house items";
+	static final String NOTE = "hover a flagged item to see every place it can go, and use the new bank button to see"
+		+ " only your wasted items. STASH units and inventory markers can be turned on in the plugin's settings.";
+
+	/**
+	 * The first version that saves which version said its line. Versions before it saved nothing, so this one can't
+	 * tell a player updating from a fresh install, and says its line to everyone, once.
+	 */
+	static final String FIRST_VERSION_SAVED = "1.1";
 
 	private WhatsNew()
 	{
 	}
 
 	/**
-	 * The line to say, or null. A fresh install hears nothing. Versions before 1.1 stored no version, so a filter the
-	 * player saved is what shows the plugin was used before; RuneLite stores every other setting's default before the
-	 * plugin starts, so those prove nothing.
+	 * The line to say, or null.
 	 *
 	 * @param lastVersion the version that last said its line, or null or empty when none was saved
 	 * @param usedBefore  whether the plugin was used before this version (see {@link #usedBefore})
 	 */
 	static String message(String lastVersion, boolean usedBefore)
 	{
-		if (VERSION.equals(lastVersion) || NOTE.isEmpty())
+		return message(VERSION, NOTE, lastVersion, usedBefore);
+	}
+
+	/**
+	 * The line {@code version} says, or null. Once a version is saved, each new version says its line once. With
+	 * none saved, a fresh install hears nothing from later versions, except a player who saved a filter, which only
+	 * the player ever writes; RuneLite stores every other setting's default before the plugin starts, so those prove
+	 * nothing. {@link #FIRST_VERSION_SAVED} tells everyone.
+	 */
+	static String message(String version, String note, String lastVersion, boolean usedBefore)
+	{
+		if (version.equals(lastVersion) || note.isEmpty())
 		{
 			return null;
 		}
 		boolean noVersionSaved = lastVersion == null || lastVersion.isEmpty();
-		if (noVersionSaved && !usedBefore)
+		if (noVersionSaved && !usedBefore && !FIRST_VERSION_SAVED.equals(version))
 		{
 			return null;
 		}
-		return "Wasted Bank Space updated to " + VERSION + ": " + NOTE + ".";
+		return "Wasted Bank Space " + version + ": " + note;
 	}
 
 	/**

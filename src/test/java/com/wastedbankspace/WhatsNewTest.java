@@ -57,12 +57,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * The what's new line: said once per version, on the first game tick, only to players who had the plugin before,
- * and never with Say when updated off.
+ * The what's new line: said once per version, on the first game tick, never with Say when updated off. 1.1 says it
+ * to everyone; later versions only to players who had the plugin before.
  */
 public class WhatsNewTest
 {
-	private static final String LINE = "Wasted Bank Space updated to " + WhatsNew.VERSION + ": " + WhatsNew.NOTE + ".";
+	private static final String LINE = "Wasted Bank Space " + WhatsNew.VERSION + ": " + WhatsNew.NOTE;
 
 	private WastedBankSpaceConfig config;
 	private ConfigManager configManager;
@@ -95,18 +95,31 @@ public class WhatsNewTest
 	{
 		assertFalse(WhatsNew.NOTE.isEmpty());
 		assertFalse(WhatsNew.NOTE.contains("\n"));
-		assertTrue("fits in a chat line or two", LINE.length() <= 200);
+		assertTrue("ends with its own full stop", WhatsNew.NOTE.endsWith("."));
+		assertTrue("fits in two chat lines", LINE.length() <= 250);
 	}
 
 	@Test
-	public void onlyPlayersWhoHadThePluginHearItOncePerVersion()
+	public void theFirstVersionThatSavesItsVersionTellsEveryoneOnce()
 	{
-		assertEquals(LINE, WhatsNew.message("1.0", false));
+		assertEquals(WhatsNew.FIRST_VERSION_SAVED, WhatsNew.VERSION);
+		assertEquals(LINE, WhatsNew.message(null, false));
+		assertEquals(LINE, WhatsNew.message("", false));
 		assertEquals(LINE, WhatsNew.message(null, true));
-		assertEquals(LINE, WhatsNew.message("", true));
-		assertNull("fresh install", WhatsNew.message(null, false));
-		assertNull("fresh install", WhatsNew.message("", false));
 		assertNull("already said", WhatsNew.message(WhatsNew.VERSION, true));
+		assertNull("already said", WhatsNew.message(WhatsNew.VERSION, false));
+	}
+
+	@Test
+	public void laterVersionsTellOnlyPlayersWhoHadThePlugin()
+	{
+		String line = "Wasted Bank Space 1.2: something new.";
+		assertEquals(line, WhatsNew.message("1.2", "something new.", "1.1", false));
+		assertEquals(line, WhatsNew.message("1.2", "something new.", null, true));
+		assertNull("fresh install", WhatsNew.message("1.2", "something new.", null, false));
+		assertNull("fresh install", WhatsNew.message("1.2", "something new.", "", false));
+		assertNull("already said", WhatsNew.message("1.2", "something new.", "1.2", true));
+		assertNull("nothing to say", WhatsNew.message("1.2", "", "1.1", true));
 	}
 
 	@Test
@@ -139,12 +152,13 @@ public class WhatsNewTest
 	}
 
 	@Test
-	public void freshInstallHearsNothingButRemembersTheVersion() throws Exception
+	public void aFreshInstallOf11HearsItOnceToo() throws Exception
 	{
 		prepare();
 		plugin.onGameTick(new GameTick());
+		plugin.onGameTick(new GameTick());
 
-		verify(chatMessageManager, never()).queue(any());
+		verify(chatMessageManager, times(1)).queue(any());
 		verify(configManager).setConfiguration(WastedBankSpaceConfig.GROUP, WastedBankSpaceConfig.LAST_VERSION_KEY,
 			WhatsNew.VERSION);
 	}
