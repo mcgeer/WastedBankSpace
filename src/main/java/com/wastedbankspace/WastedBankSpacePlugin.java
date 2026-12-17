@@ -712,7 +712,8 @@ public class WastedBankSpacePlugin extends Plugin
 		// The bank has been built or rebuilt, which also clears the widgets added to it when it opens
 		if (event.getScriptId() == ScriptID.BANKMAIN_FINISHBUILDING)
 		{
-			bankButton.update();
+			// Once the bank is laid out, so the settings button can be measured
+			clientThread.invokeLater(bankButton::update);
 		}
 	}
 

@@ -32,6 +32,7 @@ import com.wastedbankspace.WastedBankSpaceConfig;
 import com.wastedbankspace.banktag.WastedBankTag;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.Point;
 import net.runelite.api.ScriptEvent;
@@ -50,6 +51,7 @@ import javax.inject.Singleton;
  * wasted bank tag, and goes back to the bank on a second click. Shown while Wasted Items Button in Bank and Wasted
  * Bank Tag are both on. Everything here runs on the client thread.
  */
+@Slf4j
 @Singleton
 public class BankButton
 {
@@ -105,10 +107,16 @@ public class BankButton
 			hide();
 			return;
 		}
+		// Until the bank is laid out, the settings button has no size to measure
+		if (settings.getWidth() <= 0 || settings.getHeight() <= 0)
+		{
+			return;
+		}
 		if (!isIn(universe))
 		{
-			create(universe, settings);
+			create(universe);
 		}
+		place(universe, settings);
 		background.setHidden(false);
 		icon.setHidden(false);
 		background.setAction(0, bankTag.isOpen() ? CLOSE_ACTION : SHOW_ACTION);
@@ -148,27 +156,38 @@ public class BankButton
 		return false;
 	}
 
-	private void create(Widget universe, Widget settings)
+	private void create(Widget universe)
 	{
-		// Same size as the settings button and level with it, measured from the bank so it doesn't matter which
-		// layer the settings button sits in
+		background = universe.createChild(-1, WidgetType.GRAPHIC);
+		background.setSpriteId(SpriteID.Miscgraphics3.UNKNOWN_BUTTON_SQUARE_SMALL);
+		background.setName("<col=ff9040>Wasted Bank Space</col>");
+		background.setHasListener(true);
+		background.setOnOpListener((JavaScriptCallback) this::onClick);
+
+		icon = universe.createChild(-1, WidgetType.GRAPHIC);
+		icon.setSpriteId(Sprite.ICON.getSpriteId());
+	}
+
+	/**
+	 * Puts the button right of the settings button, level with it and the same size, measured from the bank so it
+	 * doesn't matter which layer the settings button sits in. Done on every bank build, so it follows the bank.
+	 */
+	private void place(Widget universe, Widget settings)
+	{
 		Point universeAt = universe.getCanvasLocation();
 		Point settingsAt = settings.getCanvasLocation();
 		int size = settings.getHeight();
 		int x = settingsAt.getX() - universeAt.getX() + settings.getWidth() + GAP;
 		int y = settingsAt.getY() - universeAt.getY();
-
-		background = universe.createChild(-1, WidgetType.GRAPHIC);
+		if (background.getOriginalX() == x && background.getOriginalY() == y && background.getOriginalWidth() == size)
+		{
+			return;
+		}
+		log.debug("Bank button at {},{} size {}: settings button at {} size {}x{}, bank at {}", x, y, size,
+			settingsAt, settings.getWidth(), settings.getHeight(), universeAt);
 		place(background, x, y, size);
-		background.setSpriteId(SpriteID.Miscgraphics3.UNKNOWN_BUTTON_SQUARE_SMALL);
-		background.setName("<col=ff9040>Wasted Bank Space</col>");
-		background.setHasListener(true);
-		background.setOnOpListener((JavaScriptCallback) this::onClick);
-		background.revalidate();
-
-		icon = universe.createChild(-1, WidgetType.GRAPHIC);
 		place(icon, x + ICON_INSET, y + ICON_INSET, size - 2 * ICON_INSET);
-		icon.setSpriteId(Sprite.ICON.getSpriteId());
+		background.revalidate();
 		icon.revalidate();
 	}
 

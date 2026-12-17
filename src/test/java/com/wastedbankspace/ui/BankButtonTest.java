@@ -103,6 +103,32 @@ public class BankButtonTest
 	}
 
 	@Test
+	public void waitsUntilTheBankIsLaidOut()
+	{
+		when(settings.getWidth()).thenReturn(0);
+		when(settings.getHeight()).thenReturn(0);
+
+		button.update();
+
+		verify(universe, never()).createChild(anyInt(), anyInt());
+	}
+
+	@Test
+	public void followsTheSettingsButtonWhenItMoves()
+	{
+		button.update();
+		when(universe.getDynamicChildren()).thenReturn(new Widget[]{background, icon});
+		when(background.getOriginalX()).thenReturn(30 + 25 + BankButton.GAP);
+		when(background.getOriginalY()).thenReturn(5);
+		when(background.getOriginalWidth()).thenReturn(25);
+		when(settings.getCanvasLocation()).thenReturn(new Point(50, 25));
+
+		button.update();
+
+		verify(background).setOriginalX(40 + 25 + BankButton.GAP);
+	}
+
+	@Test
 	public void isAddedOnceWhileTheBankStaysOpen()
 	{
 		button.update();
