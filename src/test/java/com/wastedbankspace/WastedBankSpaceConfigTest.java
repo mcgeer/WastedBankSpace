@@ -98,6 +98,10 @@ public class WastedBankSpaceConfigTest
 		// The side panel button and the icons in the hover box, each with a setting to turn it off
 		assertTrue(defaults.showWastedButton());
 		assertTrue(defaults.hoverBoxIcons());
+
+		// The what's new line in chat, with its setting to turn it off
+		assertTrue(defaults.updateMessage());
+		assertEquals("", defaults.lastVersion());
 	}
 
 	@Test

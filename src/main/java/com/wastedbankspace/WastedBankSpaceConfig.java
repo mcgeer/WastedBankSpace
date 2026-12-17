@@ -76,6 +76,8 @@ public interface WastedBankSpaceConfig extends Config
 	String BANK_TAG_TAB_KEY = "bankTagTab";
 	String BANK_TAG_PLACEHOLDERS_KEY = "bankTagPlaceholders";
 	String SHOW_WASTED_BUTTON_KEY = "showWastedButton";
+	String UPDATE_MESSAGE_KEY = "updateMessage";
+	String LAST_VERSION_KEY = "lastVersion";
 
 	/* STASH Unit Keys */
 	String STASH_UNITS_KEY = "stashUnits";
@@ -653,5 +655,36 @@ public interface WastedBankSpaceConfig extends Config
 	default boolean hoverBoxIcons()
 	{
 		return true;
+	}
+
+	@ConfigSection(
+		name = "Chat Messages",
+		description = "Lines Wasted Bank Space says in game chat",
+		position = 6
+	)
+	String chatMessagesConfig = "chatMessagesConfig";
+
+	@ConfigItem(
+		keyName = UPDATE_MESSAGE_KEY,
+		name = "Say when updated",
+		description = "One line in chat, once, the first time you log in after the Plugin Hub has updated the plugin,"
+			+ " saying what the new version brings",
+		position = 0,
+		section = chatMessagesConfig
+	)
+	default boolean updateMessage()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = LAST_VERSION_KEY,
+		name = "Last version",
+		description = "The plugin version that last said what's new in chat",
+		hidden = true
+	)
+	default String lastVersion()
+	{
+		return "";
 	}
 }

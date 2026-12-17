@@ -59,6 +59,10 @@ import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetUtil;
 import net.runelite.client.callback.ClientThread;
+import net.runelite.client.chat.ChatColorType;
+import net.runelite.client.chat.ChatMessageBuilder;
+import net.runelite.client.chat.ChatMessageManager;
+import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -132,6 +136,12 @@ public class WastedBankSpacePlugin extends Plugin
 
 	@Inject
 	private ScheduledExecutorService scheduledExecutorService;
+
+	@Inject
+	private ChatMessageManager chatMessageManager;
+
+	/** The what's new line to say on the first game tick, or null */
+	private String updateLine;
 
 	@Provides
 	WastedBankSpaceConfig provideConfig(ConfigManager configManager)
@@ -258,6 +268,7 @@ public class WastedBankSpacePlugin extends Plugin
 		bankTag.startUp();
 		pohStorage.load();
 		stashTracker.load();
+		prepareWhatsNew();
 
 		log.debug("Attempting to prepare WastedBankSpace upon startup.");
 		if (!prepared)
@@ -292,6 +303,7 @@ public class WastedBankSpacePlugin extends Plugin
 	@Override
 	protected void shutDown() throws Exception
 	{
+		updateLine = null;
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(storageItemOverlay);
 		bankTag.shutDown();
@@ -565,9 +577,49 @@ public class WastedBankSpacePlugin extends Plugin
 		stashTracker.onChatMessage(event);
 	}
 
+	/**
+	 * Decides on startup whether this version has a line to say. With nothing to say, the version is remembered
+	 * straight away, so turning the setting on later doesn't bring up an old line.
+	 */
+	private void prepareWhatsNew()
+	{
+		String last = configManager.getConfiguration(WastedBankSpaceConfig.GROUP, WastedBankSpaceConfig.LAST_VERSION_KEY);
+		updateLine = config.updateMessage()
+			? WhatsNew.message(last, WhatsNew.usedBefore(config.nonFlaggedItems()))
+			: null;
+		if (updateLine == null && !WhatsNew.VERSION.equals(last))
+		{
+			configManager.setConfiguration(WastedBankSpaceConfig.GROUP, WastedBankSpaceConfig.LAST_VERSION_KEY,
+				WhatsNew.VERSION);
+		}
+	}
+
+	/** Says the what's new line once, on the first game tick after startup, as a highlighted game message */
+	private void sayWhatsNew()
+	{
+		String line = updateLine;
+		if (line == null)
+		{
+			return;
+		}
+		updateLine = null;
+		configManager.setConfiguration(WastedBankSpaceConfig.GROUP, WastedBankSpaceConfig.LAST_VERSION_KEY,
+			WhatsNew.VERSION);
+		if (!config.updateMessage())
+		{
+			return;
+		}
+		chatMessageManager.queue(QueuedMessage.builder()
+			.type(ChatMessageType.GAMEMESSAGE)
+			.runeLiteFormattedMessage(new ChatMessageBuilder().append(ChatColorType.HIGHLIGHT).append(line).build())
+			.build());
+	}
+
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
+		sayWhatsNew();
+
 		// With Mark STASH Unit Items off, the units aren't checked at all; a pending check runs once it's back on
 		// Built units decide which STASH items are flagged under "Only built units"
 		if (config.stashUnits() && stashTracker.onGameTick() && prepared
