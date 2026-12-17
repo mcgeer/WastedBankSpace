@@ -75,6 +75,7 @@ public interface WastedBankSpaceConfig extends Config
 	/* Bank Interface Keys */
 	String BANK_TAG_TAB_KEY = "bankTagTab";
 	String BANK_TAG_PLACEHOLDERS_KEY = "bankTagPlaceholders";
+	String SHOW_WASTED_BUTTON_KEY = "showWastedButton";
 
 	/* STASH Unit Keys */
 	String STASH_UNITS_KEY = "stashUnits";
@@ -628,6 +629,29 @@ public interface WastedBankSpaceConfig extends Config
 	{
 		return true;
 	}
+
+	@ConfigItem(
+		keyName = SHOW_WASTED_BUTTON_KEY,
+		name = "Show Wasted Items Button",
+		description = "Shows the 'Show Wasted Items in Bank' button in the side panel",
+		position = 4,
+		section = bankInterfaceConfig
+	)
+	default boolean showWastedButton()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "hoverBoxIcons",
+		name = "Icons in Hover Box",
+		description = "Shows the overlay image, house and STASH icons in the box that says where a flagged item goes."
+			+ " Turn off for a plain text tooltip.",
+		position = 5,
+		section = bankInterfaceConfig
+	)
+	default boolean hoverBoxIcons()
+	{
+		return true;
+	}
 }
-
-

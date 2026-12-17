@@ -162,6 +162,7 @@ public class StorageItemOverlayTest
 		when(config.houseIcon()).thenReturn(HouseIcon.TELEPORT_SPELL);
 		when(config.houseIconReplacesMarker()).thenReturn(false);
 		when(config.markPlaceholders()).thenReturn(true);
+		when(config.hoverBoxIcons()).thenReturn(true);
 
 		when(client.getMouseCanvasPosition()).thenReturn(MOUSE_OUTSIDE);
 

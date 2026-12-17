@@ -43,6 +43,7 @@ import net.runelite.api.widgets.WidgetUtil;
 import net.runelite.client.config.RuneLiteConfig;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.util.AsyncBufferedImage;
+import net.runelite.client.util.ColorUtil;
 import net.runelite.client.game.SpriteManager;
 import net.runelite.client.ui.overlay.WidgetItemOverlay;
 import net.runelite.client.ui.overlay.components.ImageComponent;
@@ -139,11 +140,7 @@ public class StorageItemOverlay extends WidgetItemOverlay
 
 		if (bounds.contains(client.getMouseCanvasPosition().getX(), client.getMouseCanvasPosition().getY()))
 		{
-			StorageTooltip tooltip = buildTooltip(itemId, inHouse);
-			if (!tooltip.isEmpty())
-			{
-				tooltipManager.add(new Tooltip(tooltip));
-			}
+			addHoverBox(itemId, inHouse);
 		}
 
 		// The house icon can take the marker's place in the bottom-right instead of sitting beside it
@@ -169,6 +166,59 @@ public class StorageItemOverlay extends WidgetItemOverlay
 	}
 
 	/**
+	 * Adds the hover box for the item under the mouse: with its icons, or as plain text lines when Icons in Hover Box
+	 * is off.
+	 */
+	private void addHoverBox(int itemId, boolean inHouse)
+	{
+		if (config.hoverBoxIcons())
+		{
+			StorageTooltip tooltip = buildTooltip(itemId, inHouse);
+			if (!tooltip.isEmpty())
+			{
+				tooltipManager.add(new Tooltip(tooltip));
+			}
+			return;
+		}
+
+		List<String> lines = new ArrayList<>();
+		String where = plugin.getStorageLocationText(itemId, inHouse);
+		if (!where.isEmpty())
+		{
+			lines.addAll(wrapTooltipLine(locationLine(where, inHouse)));
+		}
+		for (String line : plugin.getStashTooltipLines(itemId, inHouse))
+		{
+			lines.addAll(wrapTooltipLine(line));
+		}
+		if (!lines.isEmpty())
+		{
+			tooltipManager.add(new Tooltip(joinTooltipLines(lines)));
+		}
+	}
+
+	/** The first line of the hover box: where the item can go, or where in the house it already is */
+	private static String locationLine(String where, boolean inHouse)
+	{
+		return (inHouse ? "Already stored @ " : "Store @ ") + where;
+	}
+
+	/** Plain text tooltip lines, each in the hover box's text color, one per line of the tooltip */
+	static String joinTooltipLines(List<String> lines)
+	{
+		StringBuilder text = new StringBuilder();
+		for (String line : lines)
+		{
+			if (text.length() > 0)
+			{
+				text.append("</br>");
+			}
+			text.append(ColorUtil.prependColorTag(line, TOOLTIP_COLOR));
+		}
+		return text.toString();
+	}
+
+	/**
 	 * The hover box: where the item can go, with the marker in front, or where in the house it already is, with the
 	 * house icon; then the STASH units, the filled ones with the STASH icon. It always has the icons, whether or not
 	 * they're also drawn on the items.
@@ -181,7 +231,7 @@ public class StorageItemOverlay extends WidgetItemOverlay
 		if (!where.isEmpty())
 		{
 			tooltip.addRow(inHouse ? getHouseIcon() : marker,
-				wrapTooltipLine((inHouse ? "Already stored @ " : "Store @ ") + where));
+				wrapTooltipLine(locationLine(where, inHouse)));
 		}
 		for (String line : plugin.getStashTooltipLines(itemId, inHouse))
 		{

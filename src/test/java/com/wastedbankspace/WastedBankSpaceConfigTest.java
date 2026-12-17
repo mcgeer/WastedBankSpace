@@ -94,6 +94,10 @@ public class WastedBankSpaceConfigTest
 		assertTrue(defaults.bankTagTab());
 		assertTrue(defaults.markPlaceholders());
 		assertTrue(defaults.bankTagPlaceholders());
+
+		// The side panel button and the icons in the hover box, each with a setting to turn it off
+		assertTrue(defaults.showWastedButton());
+		assertTrue(defaults.hoverBoxIcons());
 	}
 
 	@Test

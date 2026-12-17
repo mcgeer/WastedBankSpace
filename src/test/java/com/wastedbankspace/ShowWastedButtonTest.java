@@ -34,6 +34,7 @@ import net.runelite.api.Client;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
+import net.runelite.client.events.ConfigChanged;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -111,6 +112,30 @@ public class ShowWastedButtonTest
 		press();
 
 		verify(panel).setShowWastedHint("Turn on Wasted Bank Tag in the settings");
+	}
+
+	@Test
+	public void settingShowsOrHidesTheButton() throws Exception
+	{
+		WastedBankSpaceConfig config = mock(WastedBankSpaceConfig.class);
+		setField(plugin, "config", config);
+		ConfigChanged event = new ConfigChanged();
+		event.setGroup(WastedBankSpaceConfig.GROUP);
+		event.setKey(WastedBankSpaceConfig.SHOW_WASTED_BUTTON_KEY);
+
+		when(config.showWastedButton()).thenReturn(false);
+		plugin.onConfigChanged(event);
+		SwingUtilities.invokeAndWait(() ->
+		{
+		});
+		verify(panel).setShowWastedButtonVisible(false);
+
+		when(config.showWastedButton()).thenReturn(true);
+		plugin.onConfigChanged(event);
+		SwingUtilities.invokeAndWait(() ->
+		{
+		});
+		verify(panel).setShowWastedButtonVisible(true);
 	}
 
 	private void showBank(boolean showing)

@@ -43,13 +43,16 @@ import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetItem;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.SpriteManager;
+import net.runelite.client.ui.overlay.tooltip.Tooltip;
 import net.runelite.client.ui.overlay.tooltip.TooltipManager;
 import net.runelite.client.config.RuneLiteConfig;
 import net.runelite.client.ui.overlay.components.ComponentConstants;
+import net.runelite.client.util.ColorUtil;
 import net.runelite.client.util.Text;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -62,6 +65,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -139,6 +143,7 @@ public class StorageItemOverlayTooltipTest
 		when(config.stashIcon()).thenReturn(StashIcon.GREEN_TICK);
 		when(config.houseIconReplacesMarker()).thenReturn(false);
 		when(config.markPlaceholders()).thenReturn(true);
+		when(config.hoverBoxIcons()).thenReturn(true);
 
 		when(client.getMouseCanvasPosition()).thenReturn(MOUSE_INSIDE);
 		BufferedImage houseSprite = new BufferedImage(26, 20, BufferedImage.TYPE_INT_ARGB);
@@ -279,6 +284,45 @@ public class StorageItemOverlayTooltipTest
 			"Already stashed @ Draynor Village market (Easy STASH) /",
 			"Aris' tent (Beginner STASH) / Rimmington mine (Easy STASH)"),
 			tooltipLines());
+	}
+
+	@Test
+	public void plainTextTooltipWhenHoverBoxIconsAreOff()
+	{
+		when(config.hoverBoxIcons()).thenReturn(false);
+
+		render(ITEM_ID, bankItem());
+
+		List<Tooltip> added = tooltipManager.getTooltips();
+		assertEquals(1, added.size());
+		assertNull("no icons, so no hover box component", added.get(0).getComponent());
+		assertEquals(ColorUtil.prependColorTag("Store @ " + STORE_TEXT, new Color(238, 238, 238)),
+			added.get(0).getText());
+	}
+
+	@Test
+	public void plainTextTooltipHasEveryLineOfTheHoverBox()
+	{
+		when(config.hoverBoxIcons()).thenReturn(false);
+		storedInHouse(ITEM_ID);
+		when(plugin.getStashTooltipLines(ITEM_ID, true)).thenReturn(List.of(
+			"Store @ Draynor Village market (Easy STASH)", "Already stashed @ Aris' tent (Beginner STASH)"));
+
+		render(ITEM_ID, bankItem());
+
+		assertEquals(List.of("Already stored @ " + STORED_TEXT, "Store @ Draynor Village market (Easy STASH)",
+			"Already stashed @ Aris' tent (Beginner STASH)"),
+			Arrays.stream(tooltipManager.getTooltips().get(0).getText().split("</br>"))
+				.map(Text::removeTags)
+				.collect(Collectors.toList()));
+	}
+
+	@Test
+	public void joinedTooltipLinesAreEachColored()
+	{
+		Color color = new Color(238, 238, 238);
+		assertEquals(ColorUtil.prependColorTag("a", color) + "</br>" + ColorUtil.prependColorTag("b", color),
+			StorageItemOverlay.joinTooltipLines(List.of("a", "b")));
 	}
 
 	@Test

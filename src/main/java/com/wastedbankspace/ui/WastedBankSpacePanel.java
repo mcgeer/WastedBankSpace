@@ -63,6 +63,7 @@ public class WastedBankSpacePanel extends PluginPanel
 	private final WastedBankSpaceConfig config;
 	private final JTextArea filtersEditor;
 	private final JLabel numberOfItemsText;
+	private final JButton showWastedButton;
 	/** Under the show button: why it couldn't show the items, or nothing */
 	private final JLabel showWastedHint;
 	private final JList<String> data;
@@ -164,11 +165,12 @@ public class WastedBankSpacePanel extends PluginPanel
 
 
 		/* SHOW WASTED ITEMS IN THE BANK */
-		JButton showWastedButton = new JButton("Show Wasted Items in Bank");
+		showWastedButton = new JButton("Show Wasted Items in Bank");
 		showWastedButton.setToolTipText("Shows only the items wasting space in your open bank,"
 			+ " like a tag tab would. Uses the wasted bank tag.");
 		showWastedButton.addActionListener(e -> showWastedItems.run());
 		showWastedHint = new JLabel();
+		setShowWastedButtonVisible(config.showWastedButton());
 
 		add(showWastedButton, c);
 		c.gridy++;
@@ -213,6 +215,20 @@ public class WastedBankSpacePanel extends PluginPanel
 	{
 		// As HTML so a long hint wraps at whole words instead of being cut off
 		showWastedHint.setText(hint.isEmpty() ? "" : "<html>" + hint + "</html>");
+	}
+
+	/**
+	 * Shows or hides the show button, with its hint, for the Show Wasted Items Button setting.
+	 */
+	public void setShowWastedButtonVisible(boolean visible)
+	{
+		showWastedButton.setVisible(visible);
+		showWastedHint.setVisible(visible);
+		if (!visible)
+		{
+			showWastedHint.setText("");
+		}
+		revalidate();
 	}
 
 	public void updatePluginFilter()
