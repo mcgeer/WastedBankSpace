@@ -82,7 +82,7 @@ public class WastedBankTag
 		clientThread.invokeLater(() ->
 		{
 			unregisterTag();
-			refreshIfActive();
+			close();
 		});
 	}
 
@@ -98,6 +98,9 @@ public class WastedBankTag
 		else
 		{
 			unregisterTag();
+			// Back to the bank: reopening a tag that's gone would leave an empty view
+			close();
+			return;
 		}
 		refreshIfActive();
 	}

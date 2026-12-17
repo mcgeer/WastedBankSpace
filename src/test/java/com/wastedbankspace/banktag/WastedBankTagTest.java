@@ -170,7 +170,7 @@ public class WastedBankTagTest
 	}
 
 	@Test
-	public void shutDownUnregistersTagAndRefreshesTheViewedTag()
+	public void shutDownUnregistersTagAndGoesBackToTheBank()
 	{
 		viewTag(TAG);
 		WastedBankTag bankTag = syncedBankTag(true);
@@ -180,7 +180,8 @@ public class WastedBankTagTest
 
 		verify(tagManager).unregisterTag(TAG);
 		assertFalse(bankTag.isEnabled());
-		verify(bankTagsService).openBankTag(TAG, BankTagsService.OPTION_ALLOW_MODIFICATIONS);
+		verify(bankTagsService).closeBankTag();
+		verify(bankTagsService, never()).openBankTag(anyString(), anyInt());
 	}
 
 	@Test
@@ -350,7 +351,7 @@ public class WastedBankTagTest
 	}
 
 	@Test
-	public void syncWithOptionOffReopensViewedTagAfterUnregisteringIt()
+	public void syncWithOptionOffGoesBackToTheBankAfterUnregisteringIt()
 	{
 		WastedBankTag bankTag = syncedBankTagWhileViewing(TAG);
 
@@ -358,7 +359,8 @@ public class WastedBankTagTest
 
 		InOrder inOrder = inOrder(tagManager, bankTagsService);
 		inOrder.verify(tagManager).unregisterTag(TAG);
-		inOrder.verify(bankTagsService).openBankTag(TAG, BankTagsService.OPTION_ALLOW_MODIFICATIONS);
+		inOrder.verify(bankTagsService).closeBankTag();
+		verify(bankTagsService, never()).openBankTag(anyString(), anyInt());
 	}
 
 	@Test
