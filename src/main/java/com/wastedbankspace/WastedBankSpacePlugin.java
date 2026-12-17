@@ -181,6 +181,7 @@ public class WastedBankSpacePlugin extends Plugin
 		new StorageLocationEnabler(() -> config.treasureChestStorageCheck(), TreasureChest.values()),
 		new StorageLocationEnabler(() -> config.fancyDressBoxStorageCheck(), FancyDressBox.values()),
 		new StorageLocationEnabler(() -> config.magicWardrobeStorageCheck(), MagicWardrobe.values()),
+		new StorageLocationEnabler(() -> config.gracefulStorageCheck(), Graceful.values()),
 		new StorageLocationEnabler(() -> config.toyBoxStorageCheck(), ToyBox.values()),
 		new StorageLocationEnabler(() -> config.spiceRackStorageCheck(), SpiceRack.values()),
 		new StorageLocationEnabler(() -> config.forestryKitStorageCheck(), ForestryKit.values()),
@@ -358,6 +359,7 @@ public class WastedBankSpacePlugin extends Plugin
 		populateStorageItemIds(FossilStorage.class, WastedBankSpaceConfig.FOSSIL_STORAGE_CHECK_KEY, false);
 		populateStorageItemIds(HuntsmansKit.class, WastedBankSpaceConfig.HUNTSMANS_KIT_SPACE_CHECK_KEY, false);
 		populateStorageItemIds(MagicWardrobe.class, WastedBankSpaceConfig.MAGIC_WARDROBE_KEY, true);
+		populateStorageItemIds(Graceful.class, WastedBankSpaceConfig.GRACEFUL_CHECK_KEY, false);
 		populateStorageItemIds(MasterScrollBook.class, WastedBankSpaceConfig.MASTER_SCROLL_BOOK_CHECK_KEY, false);
 		populateStorageItemIds(MysteriousStranger.class, WastedBankSpaceConfig.MYSTERIOUS_STRANGER_CHECK_KEY, false);
 		populateStorageItemIds(NightmareZone.class, WastedBankSpaceConfig.NIGHTMARE_ZONE_CHECK_KEY, false);

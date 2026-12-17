@@ -120,7 +120,7 @@ public enum MagicWardrobe implements StorableItem {
     GHOSTLY_ROBE_6108(ItemID.SECRET_GHOST_BOTTOM),
     // Golden tench
     GOLDEN_TENCH(ItemID.GOLDEN_TENCH),
-    // Graceful
+    // Graceful: in Graceful, behind its own setting
     // Greenman masks
     GREENMAN_MASK(ItemID.GREENMAN_MASK),
     GREENMAN_MASK_NORMAL(ItemID.GREENMAN_MASK_REGULAR),

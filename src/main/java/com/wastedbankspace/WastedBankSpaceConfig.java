@@ -49,6 +49,7 @@ public interface WastedBankSpaceConfig extends Config
 	String CLUE_ITEM_CHECK_KEY = "clueItemCheck";
 	String FANCY_DRESS_BOX_KEY = "poHFancyDressBox";
 	String MAGIC_WARDROBE_KEY = "poHMagicWardrobe";
+	String GRACEFUL_CHECK_KEY = "gracefulCheck";
 	String SEED_CHECK_KEY = "seedCheck";
 	String TACKLE_BOX_CHECK_KEY = "tackleBoxCheck";
 	String STEEL_KEY_RING_CHECK_KEY = "keyRingCheck";
@@ -89,6 +90,7 @@ public interface WastedBankSpaceConfig extends Config
 			CLUE_ITEM_CHECK_KEY,
 			FANCY_DRESS_BOX_KEY,
 			MAGIC_WARDROBE_KEY,
+			GRACEFUL_CHECK_KEY,
 			SEED_CHECK_KEY,
 			TACKLE_BOX_CHECK_KEY,
 			STEEL_KEY_RING_CHECK_KEY,
@@ -382,6 +384,18 @@ public interface WastedBankSpaceConfig extends Config
 	default boolean magicWardrobeStorageCheck()
 	{
 		return true;
+	}
+
+	@ConfigItem(keyName = GRACEFUL_CHECK_KEY,
+		name = "PoH Magic Wardrobe Graceful",
+		description = "Graceful in every color, which the magic wardrobe also stores. Off by default, as most players"
+			+ " wear it all the time.",
+		position = 22,
+		section = generalConfig
+	)
+	default boolean gracefulStorageCheck()
+	{
+		return false;
 	}
 
 	@ConfigItem(keyName = SEED_CHECK_KEY,

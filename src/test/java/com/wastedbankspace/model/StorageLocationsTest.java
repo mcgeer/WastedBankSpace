@@ -43,6 +43,8 @@ import org.junit.Test;
 import static com.wastedbankspace.model.StorageLocationEnums.findLocationClasses;
 import static com.wastedbankspace.model.StorageLocationEnums.itemsOf;
 import static com.wastedbankspace.model.StorageLocationEnums.locationOf;
+import com.wastedbankspace.model.locations.Graceful;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -153,6 +155,12 @@ public class StorageLocationsTest
 		Map<String, Class<?>> byName = new HashMap<>();
 		for (Class<?> location : locations)
 		{
+			if (location == Graceful.class)
+			{
+				// Split from the magic wardrobe only to give it its own setting, so it keeps the wardrobe's name
+				assertEquals("Magic Wardrobe", locationName(location));
+				continue;
+			}
 			String name = locationName(location);
 			Class<?> previous = byName.put(name.trim().toLowerCase(Locale.ROOT), location);
 			assertNull("\"" + name + "\" is the location name of both " + location.getSimpleName() + " and "

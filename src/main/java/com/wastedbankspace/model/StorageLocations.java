@@ -62,7 +62,8 @@ public class StorageLocations
 	 * The POH costume room storages, whose contents the game reports together in the POH_COSTUMES container
 	 */
 	private static final Set<Class<?>> COSTUME_ROOM_LOCATIONS = Set.of(
-		ArmourCase.class, CapeRack.class, FancyDressBox.class, MagicWardrobe.class, ToyBox.class, TreasureChest.class);
+		ArmourCase.class, CapeRack.class, FancyDressBox.class, Graceful.class, MagicWardrobe.class, ToyBox.class,
+		TreasureChest.class);
 
 	/**
 	 *	modifiedItemNameMap: Maps item name to item ID after cleaning name string.
@@ -84,6 +85,7 @@ public class StorageLocations
 		registerItems(FlamtaerBag.class);
 		registerItems(ForestryKit.class);
 		registerItems(FossilStorage.class);
+		registerItems(Graceful.class);
 		registerItems(HuntsmansKit.class);
 		registerItems(MagicWardrobe.class);
 		registerItems(MasterScrollBook.class);

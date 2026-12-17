@@ -32,6 +32,7 @@ import com.wastedbankspace.model.locations.ArmourCase;
 import com.wastedbankspace.model.locations.CapeRack;
 import com.wastedbankspace.model.locations.FancyDressBox;
 import com.wastedbankspace.model.locations.ForestryKit;
+import com.wastedbankspace.model.locations.Graceful;
 import com.wastedbankspace.model.locations.HuntsmansKit;
 import com.wastedbankspace.model.locations.MagicWardrobe;
 import com.wastedbankspace.model.locations.TackleBox;
@@ -67,7 +68,8 @@ public class MultiLocationItemsTest
 {
 	/** The POH costume room storages, whose contents the game reports together */
 	private static final Set<Class<?>> COSTUME_ROOM_LOCATIONS = Set.of(
-		ArmourCase.class, CapeRack.class, FancyDressBox.class, MagicWardrobe.class, ToyBox.class, TreasureChest.class);
+		ArmourCase.class, CapeRack.class, FancyDressBox.class, Graceful.class, MagicWardrobe.class, ToyBox.class, 
+		TreasureChest.class);
 
 	/** Item ID to every location entry that lists it, from scanning the locations package */
 	private static Map<Integer, List<StorableItem>> entriesByItemId;

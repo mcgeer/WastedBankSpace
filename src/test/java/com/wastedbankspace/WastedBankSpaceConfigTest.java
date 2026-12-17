@@ -118,6 +118,8 @@ public class WastedBankSpaceConfigTest
 		// Off: best-in-slot armour and pets would otherwise be flagged in almost every bank
 		assertFalse(defaults.armourCaseStorageCheck());
 		assertFalse(defaults.petHouseStorageCheck());
+		// Off: most players wear Graceful all the time
+		assertFalse(defaults.gracefulStorageCheck());
 
 		// On: every other storage location
 		assertTrue(defaults.treasureChestStorageCheck());
