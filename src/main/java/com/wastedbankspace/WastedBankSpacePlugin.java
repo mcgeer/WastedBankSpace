@@ -91,7 +91,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.wastedbankspace.model.StorageLocations.isItemStorable;
 
 
 @Slf4j
@@ -668,11 +667,13 @@ public class WastedBankSpacePlugin extends Plugin
 			if (w != null && (WidgetUtil.componentToInterface(w.getId()) == InterfaceID.BANKMAIN))
 			{
 				final int itemId = w.getItemId();
-				final boolean flagged = !ignoredItemIds.contains(itemId);
-				if (isItemStorable(itemId))
+				// Only items that are marked, or were unflagged, so an item from a storage that's switched off, or a
+				// best-in-slot item kept by Never Filter BIS, isn't offered an Unflag it doesn't need
+				final boolean unflagged = ignoredItemIds.contains(itemId);
+				if (unflagged || enabledItems.contains(itemId))
 				{
 					client.getMenu().createMenuEntry(i)
-						.setOption(flagged ? "Unflag Item" : "Flag Item")
+						.setOption(unflagged ? "Flag Item" : "Unflag Item")
 						.setTarget(entry.getTarget())
 						.setType(MenuAction.RUNELITE)
 						.onClick(x -> toggleItemInIgnoreList(itemId));

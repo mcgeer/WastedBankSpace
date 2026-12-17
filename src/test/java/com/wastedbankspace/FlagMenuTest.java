@@ -46,6 +46,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.lang.reflect.Field;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.RETURNS_SELF;
@@ -66,6 +67,8 @@ public class FlagMenuTest
 	private Menu menu;
 	private Widget bankItems;
 	private WastedBankSpacePlugin plugin;
+	/** The menu entry the plugin added last, or null */
+	private MenuEntry created;
 
 	@Before
 	public void setUp() throws Exception
@@ -73,7 +76,7 @@ public class FlagMenuTest
 		client = mock(Client.class);
 		menu = mock(Menu.class);
 		when(client.getMenu()).thenReturn(menu);
-		when(menu.createMenuEntry(anyInt())).thenAnswer(invocation -> mock(MenuEntry.class, RETURNS_SELF));
+		when(menu.createMenuEntry(anyInt())).thenAnswer(invocation -> created = mock(MenuEntry.class, RETURNS_SELF));
 		when(client.isKeyPressed(KeyCode.KC_SHIFT)).thenReturn(true);
 		bankItems = mock(Widget.class);
 
@@ -81,6 +84,8 @@ public class FlagMenuTest
 		setField(plugin, "client", client);
 		setField(plugin, "pohStorage", mock(PohStorageTracker.class));
 		setField(plugin, "stashTracker", mock(StashTracker.class));
+		// The item is marked, as it would be once its storage is on and the bank was read
+		setField(plugin, "enabledItems", Set.of(STORABLE_ITEM));
 	}
 
 	@Test
@@ -104,6 +109,40 @@ public class FlagMenuTest
 		plugin.onMenuOpened(menuOverBankItem());
 
 		verify(menu).createMenuEntry(anyInt());
+	}
+
+	@Test
+	public void markedItemOffersUnflag()
+	{
+		showBank(true);
+
+		plugin.onMenuOpened(menuOverBankItem());
+
+		verify(created).setOption("Unflag Item");
+	}
+
+	@Test
+	public void unflaggedItemOffersFlag() throws Exception
+	{
+		showBank(true);
+		setField(plugin, "enabledItems", Set.of());
+		setField(plugin, "ignoredItemIds", Set.of(STORABLE_ITEM));
+
+		plugin.onMenuOpened(menuOverBankItem());
+
+		verify(created).setOption("Flag Item");
+	}
+
+	@Test
+	public void noOptionOnAStorableItemThatIsNotMarked() throws Exception
+	{
+		// e.g. a STASH item while Mark STASH Unit Items is off, or a best-in-slot item under Never Filter BIS
+		showBank(true);
+		setField(plugin, "enabledItems", Set.of());
+
+		plugin.onMenuOpened(menuOverBankItem());
+
+		verify(menu, never()).createMenuEntry(anyInt());
 	}
 
 	@Test
