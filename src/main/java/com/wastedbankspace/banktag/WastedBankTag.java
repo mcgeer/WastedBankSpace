@@ -81,8 +81,7 @@ public class WastedBankTag
 	{
 		clientThread.invokeLater(() ->
 		{
-			unregisterTag();
-			close();
+			unregisterTagAndClose();
 		});
 	}
 
@@ -97,9 +96,7 @@ public class WastedBankTag
 		}
 		else
 		{
-			unregisterTag();
-			// Back to the bank: reopening a tag that's gone would leave an empty view
-			close();
+			unregisterTagAndClose();
 			return;
 		}
 		refreshIfActive();
@@ -185,13 +182,18 @@ public class WastedBankTag
 		return items.contains(itemId);
 	}
 
-	private void unregisterTag()
+	/**
+	 * Removes the tag and goes back to the bank if it's showing, since without its items the view would be empty.
+	 * Does nothing while the tag isn't registered: a tab called "wasted" is then the player's own.
+	 */
+	private void unregisterTagAndClose()
 	{
 		if (registered)
 		{
 			tagManager.unregisterTag(TAG_NAME);
 			registered = false;
 			log.debug("Unregistered bank tag '{}'", TAG_NAME);
+			close();
 		}
 	}
 

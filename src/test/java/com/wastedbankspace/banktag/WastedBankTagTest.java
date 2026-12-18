@@ -364,6 +364,18 @@ public class WastedBankTagTest
 	}
 
 	@Test
+	public void thePlayersOwnWastedTabStaysOpenWhileTheTagIsOff()
+	{
+		viewTag(TAG);
+		WastedBankTag bankTag = syncedBankTag(false);
+
+		bankTag.sync();
+		bankTag.shutDown();
+
+		verify(bankTagsService, never()).closeBankTag();
+	}
+
+	@Test
 	public void syncDoesNotOpenTagWhenAnotherTagIsViewed()
 	{
 		viewTag("herbs");
