@@ -90,6 +90,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import static com.wastedbankspace.model.StorageLocations.isItemStorable;
 
 
 
@@ -669,9 +670,10 @@ public class WastedBankSpacePlugin extends Plugin
 			{
 				final int itemId = getMarkedItemId(w.getItemId());
 				// Only items that are marked, or were unflagged, so an item from a storage that's switched off, or a
-				// best-in-slot item kept by Never Filter BIS, isn't offered an Unflag it doesn't need
+				// best-in-slot item kept by Never Filter BIS, isn't offered an Unflag it doesn't need. An id typed in
+				// the filter can be any item's, so it also has to be one the plugin covers
 				final boolean unflagged = ignoredItemIds.contains(itemId);
-				if (unflagged || enabledItems.contains(itemId))
+				if (isItemStorable(itemId) && (unflagged || enabledItems.contains(itemId)))
 				{
 					client.getMenu().createMenuEntry(i)
 						.setOption(unflagged ? "Flag Item" : "Unflag Item")

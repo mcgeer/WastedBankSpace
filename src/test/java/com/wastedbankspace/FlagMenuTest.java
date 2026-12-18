@@ -31,6 +31,7 @@ package com.wastedbankspace;
 import com.wastedbankspace.model.locations.TackleBox;
 import com.wastedbankspace.poh.PohStorageTracker;
 import com.wastedbankspace.stash.StashTracker;
+import com.wastedbankspace.ui.WastedBankSpacePanel;
 import net.runelite.api.Client;
 import net.runelite.api.Item;
 import net.runelite.api.ItemComposition;
@@ -46,11 +47,16 @@ import net.runelite.api.widgets.Widget;
 import net.runelite.client.game.ItemManager;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 
+import javax.swing.SwingUtilities;
 import java.lang.reflect.Field;
 import java.util.Set;
+import java.util.function.Consumer;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -66,6 +72,8 @@ public class FlagMenuTest
 	private static final int STORABLE_ITEM = TackleBox.values()[0].getItemID();
 	/** The bank placeholder of STORABLE_ITEM, which has an item id of its own */
 	private static final int PLACEHOLDER = 1_000_001;
+	/** An item no storage or STASH unit takes */
+	private static final int UNCOVERED_ITEM = 1_000_002;
 
 	private Client client;
 	private Menu menu;
@@ -190,6 +198,38 @@ public class FlagMenuTest
 		plugin.onMenuOpened(menuOverBankItem(-1));
 
 		verify(itemManager, never()).getItemComposition(-1);
+		verify(menu, never()).createMenuEntry(anyInt());
+	}
+
+	@Test
+	public void flaggingAPlaceholderFlagsItsItem() throws Exception
+	{
+		showBank(true);
+		when(config.markPlaceholders()).thenReturn(true);
+		setField(plugin, "ignoredItemIds", Set.of(STORABLE_ITEM));
+		WastedBankSpacePanel panel = mock(WastedBankSpacePanel.class);
+		setField(plugin, "panel", panel);
+
+		plugin.onMenuOpened(menuOverBankItem(PLACEHOLDER));
+
+		ArgumentCaptor<Consumer<MenuEntry>> click = ArgumentCaptor.forClass(Consumer.class);
+		verify(created).onClick(click.capture());
+		click.getValue().accept(created);
+		SwingUtilities.invokeAndWait(() ->
+		{
+		});
+		verify(panel).removeFilteredItem(any(), eq(STORABLE_ITEM));
+	}
+
+	@Test
+	public void noOptionOnAnItemThePluginDoesNotCover() throws Exception
+	{
+		// The player typed its id in the filter
+		showBank(true);
+		setField(plugin, "ignoredItemIds", Set.of(UNCOVERED_ITEM));
+
+		plugin.onMenuOpened(menuOverBankItem(UNCOVERED_ITEM));
+
 		verify(menu, never()).createMenuEntry(anyInt());
 	}
 
