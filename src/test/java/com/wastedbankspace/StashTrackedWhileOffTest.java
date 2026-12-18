@@ -36,14 +36,14 @@ import org.junit.Test;
 import java.lang.reflect.Field;
 
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * With Mark STASH Unit Items off, the plugin doesn't check the STASH units every time something changes them.
+ * With Mark STASH Unit Items off, the plugin still keeps track of the STASH units, so an opened chart is taken in
+ * before the next deposit or withdrawal and turning the setting on later shows the right ones.
  */
-public class StashChecksOffTest
+public class StashTrackedWhileOffTest
 {
 	private WastedBankSpaceConfig config;
 	private StashTracker stashTracker;
@@ -60,17 +60,17 @@ public class StashChecksOffTest
 	}
 
 	@Test
-	public void unitsAreNotCheckedWhileTheFeatureIsOff()
+	public void unitsAreTrackedWhileTheFeatureIsOff()
 	{
 		when(config.stashUnits()).thenReturn(false);
 
 		plugin.onGameTick(new GameTick());
 
-		verify(stashTracker, never()).onGameTick();
+		verify(stashTracker).onGameTick();
 	}
 
 	@Test
-	public void unitsAreCheckedWhileTheFeatureIsOn()
+	public void unitsAreTrackedWhileTheFeatureIsOn()
 	{
 		when(config.stashUnits()).thenReturn(true);
 

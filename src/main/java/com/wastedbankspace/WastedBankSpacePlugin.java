@@ -566,9 +566,10 @@ public class WastedBankSpacePlugin extends Plugin
 	{
 		sayWhatsNew();
 
-		// With Mark STASH Unit Items off, the units aren't checked at all; a pending check runs once it's back on
+		// Always let the tracker catch up, also with Mark STASH Unit Items off: it has to take in an opened STASH chart
+		// before the next deposit or withdrawal, or turning the setting on later would bring back the older chart.
 		// Built units decide which STASH items are flagged under "Only built units"
-		if (config.stashUnits() && stashTracker.onGameTick() && prepared
+		if (stashTracker.onGameTick() && config.stashUnits() && prepared
 			&& config.stashUnitFilter() == StashUnitFilter.BUILT)
 		{
 			recalculateEnabledItems();
