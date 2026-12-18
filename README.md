@@ -58,7 +58,7 @@ Each one has its own setting under General Config, or STASH Units.
 
 # Settings
 
-Every feature has a setting to turn it off.
+Most features have a setting to turn them off. The Discord and GitHub buttons in the side panel are always there.
 
 | Section | Setting | Default |
 |---|---|---|
