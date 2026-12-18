@@ -667,7 +667,7 @@ public class WastedBankSpacePlugin extends Plugin
 
 			if (w != null && (WidgetUtil.componentToInterface(w.getId()) == InterfaceID.BANKMAIN))
 			{
-				final int itemId = w.getItemId();
+				final int itemId = getMarkedItemId(w.getItemId());
 				// Only items that are marked, or were unflagged, so an item from a storage that's switched off, or a
 				// best-in-slot item kept by Never Filter BIS, isn't offered an Unflag it doesn't need
 				final boolean unflagged = ignoredItemIds.contains(itemId);
@@ -682,6 +682,20 @@ public class WastedBankSpacePlugin extends Plugin
 				return;
 			}
 		}
+	}
+
+	/**
+	 * @return the item a bank slot's marker is about: the real item for a placeholder while placeholders are marked,
+	 * otherwise the id unchanged, -1 for a bank widget without an item included
+	 */
+	private int getMarkedItemId(int itemId)
+	{
+		if (itemId == -1 || !config.markPlaceholders())
+		{
+			return itemId;
+		}
+		ItemComposition composition = itemManager.getItemComposition(itemId);
+		return composition.getPlaceholderTemplateId() != -1 ? composition.getPlaceholderId() : itemId;
 	}
 
 	/**

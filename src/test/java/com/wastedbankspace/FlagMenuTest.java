@@ -33,6 +33,7 @@ import com.wastedbankspace.poh.PohStorageTracker;
 import com.wastedbankspace.stash.StashTracker;
 import net.runelite.api.Client;
 import net.runelite.api.Item;
+import net.runelite.api.ItemComposition;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.KeyCode;
 import net.runelite.api.Menu;
@@ -42,6 +43,7 @@ import net.runelite.api.events.MenuOpened;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.widgets.Widget;
+import net.runelite.client.game.ItemManager;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -62,10 +64,14 @@ import static org.mockito.Mockito.when;
 public class FlagMenuTest
 {
 	private static final int STORABLE_ITEM = TackleBox.values()[0].getItemID();
+	/** The bank placeholder of STORABLE_ITEM, which has an item id of its own */
+	private static final int PLACEHOLDER = 1_000_001;
 
 	private Client client;
 	private Menu menu;
 	private Widget bankItems;
+	private WastedBankSpaceConfig config;
+	private ItemManager itemManager;
 	private WastedBankSpacePlugin plugin;
 	/** The menu entry the plugin added last, or null */
 	private MenuEntry created;
@@ -81,6 +87,14 @@ public class FlagMenuTest
 		bankItems = mock(Widget.class);
 
 		plugin = new WastedBankSpacePlugin();
+		config = mock(WastedBankSpaceConfig.class);
+		itemManager = mock(ItemManager.class);
+		ItemComposition realItem = composition(-1, PLACEHOLDER);
+		ItemComposition placeholder = composition(14401, STORABLE_ITEM);
+		when(itemManager.getItemComposition(STORABLE_ITEM)).thenReturn(realItem);
+		when(itemManager.getItemComposition(PLACEHOLDER)).thenReturn(placeholder);
+		setField(plugin, "config", config);
+		setField(plugin, "itemManager", itemManager);
 		setField(plugin, "client", client);
 		setField(plugin, "pohStorage", mock(PohStorageTracker.class));
 		setField(plugin, "stashTracker", mock(StashTracker.class));
@@ -146,6 +160,40 @@ public class FlagMenuTest
 	}
 
 	@Test
+	public void markedPlaceholderOffersUnflagForItsItem()
+	{
+		showBank(true);
+		when(config.markPlaceholders()).thenReturn(true);
+
+		plugin.onMenuOpened(menuOverBankItem(PLACEHOLDER));
+
+		verify(created).setOption("Unflag Item");
+	}
+
+	@Test
+	public void noOptionOnAPlaceholderWhilePlaceholdersAreNotMarked()
+	{
+		showBank(true);
+		when(config.markPlaceholders()).thenReturn(false);
+
+		plugin.onMenuOpened(menuOverBankItem(PLACEHOLDER));
+
+		verify(menu, never()).createMenuEntry(anyInt());
+	}
+
+	@Test
+	public void bankButtonsWithoutAnItemAreNotLookedUp()
+	{
+		showBank(true);
+		when(config.markPlaceholders()).thenReturn(true);
+
+		plugin.onMenuOpened(menuOverBankItem(-1));
+
+		verify(itemManager, never()).getItemComposition(-1);
+		verify(menu, never()).createMenuEntry(anyInt());
+	}
+
+	@Test
 	public void noFlagOptionOnceTheBankIsClosed()
 	{
 		showBank(false);
@@ -160,11 +208,24 @@ public class FlagMenuTest
 		when(client.getWidget(InterfaceID.Bankmain.ITEMS)).thenReturn(showing ? bankItems : null);
 	}
 
+	private static ItemComposition composition(int placeholderTemplateId, int placeholderId)
+	{
+		ItemComposition composition = mock(ItemComposition.class);
+		when(composition.getPlaceholderTemplateId()).thenReturn(placeholderTemplateId);
+		when(composition.getPlaceholderId()).thenReturn(placeholderId);
+		return composition;
+	}
+
 	private static MenuOpened menuOverBankItem()
+	{
+		return menuOverBankItem(STORABLE_ITEM);
+	}
+
+	private static MenuOpened menuOverBankItem(int itemId)
 	{
 		Widget item = mock(Widget.class);
 		when(item.getId()).thenReturn(InterfaceID.Bankmain.ITEMS);
-		when(item.getItemId()).thenReturn(STORABLE_ITEM);
+		when(item.getItemId()).thenReturn(itemId);
 		MenuEntry entry = mock(MenuEntry.class);
 		when(entry.getWidget()).thenReturn(item);
 		when(entry.getTarget()).thenReturn("item");
