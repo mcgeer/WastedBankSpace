@@ -89,3 +89,18 @@ Open an issue under the Issues tab, or ask in the [Discord](https://discord.gg/c
 
 Contributions are welcome, as long as they're about finding wasted bank space. Build and run the tests with
 `./gradlew build` (Java 11 or newer), and start a development client by running `WastedBankSpacePluginTest`.
+
+# Credits
+
+Created by Evilrail ([mcgeer](https://github.com/mcgeer)) and maintained by BrettG
+([Brettgod1355](https://github.com/Brettgod1355)).
+
+Thanks to the earlier authors:
+
+- **swirle13:** a faster plugin, the wasted items count in the side panel, and many missing items
+- **JonStudders:** the Forestry Kit, the pet house, and several outfits
+- **Bebop79:** the Toy Box
+
+And to everyone else whose work is in the plugin: A-Bomb, async1312, BramManuel, CodeMastr3, coolnormal23, coopermor,
+DapperMickie, euclio, Hyftar, JaredEzz, Jen-Cooper, jmattdavenport, JoeyKanaly, Matthematicals, ndragon798, rmobis,
+WouterStulp and Xylot.
