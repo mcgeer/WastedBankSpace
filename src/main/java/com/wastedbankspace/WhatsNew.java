@@ -33,7 +33,10 @@ package com.wastedbankspace;
  */
 final class WhatsNew
 {
-	/** This release; a test keeps it equal to the version in build.gradle */
+	/**
+	 * The release {@link #NOTE} is about. A fix release of it, such as 1.1.1, leaves both alone: nobody hears the line
+	 * twice, and a player who skipped 1.1 still hears it. A test keeps it in step with the version in build.gradle.
+	 */
 	static final String VERSION = "1.1";
 
 	/**
