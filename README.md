@@ -92,7 +92,7 @@ Contributions are welcome, as long as they're about finding wasted bank space. B
 
 # Credits
 
-Created by Evilrail ([mcgeer](https://github.com/mcgeer)) and maintained by BrettG
+Created by [mcgeer](https://github.com/mcgeer) and maintained by BrettG
 ([Brettgod1355](https://github.com/Brettgod1355)).
 
 Thanks to the earlier authors:
