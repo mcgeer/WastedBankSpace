@@ -59,6 +59,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class StorageLocationsTest
 {
+	/** Items newer than RuneLite's gameval ItemID, listed by number until it names them: Christmas 2026 */
+	private static final Set<Integer> NOT_NAMED_YET = Set.of(35084, 35086, 35088, 35090, 35092, 35094);
+
 	private static List<Class<?>> locations;
 
 	/** Item ID to every location that lists it */
@@ -107,7 +110,8 @@ public class StorageLocationsTest
 	@Test
 	public void everyItemIdIsAGameItemId()
 	{
-		Set<Integer> gameItemIds = gameItemIds();
+		Set<Integer> gameItemIds = new HashSet<>(gameItemIds());
+		gameItemIds.addAll(NOT_NAMED_YET);
 		for (Class<?> location : locations)
 		{
 			for (StorableItem item : itemsOf(location))

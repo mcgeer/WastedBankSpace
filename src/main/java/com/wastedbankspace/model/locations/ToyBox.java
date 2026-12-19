@@ -337,7 +337,14 @@ public enum ToyBox implements StorableItem {
     VAMPYRE_MONOCLE(ItemID.HW26_REWARD_HEAD),
     VAMPYRE_COSTUME_TOP(ItemID.HW26_REWARD_TOP),
     VAMPYRE_COSTUME_BOTTOM(ItemID.HW26_REWARD_LEGS),
-    VAMPYRE_COSTUME_CAPE(ItemID.HW26_REWARD_CAPE);
+    VAMPYRE_COSTUME_CAPE(ItemID.HW26_REWARD_CAPE),
+    // Christmas 2026, by number until RuneLite's gameval ItemID names them
+    WRAPPING_PAPER_RED(35084),
+    WRAPPING_PAPER_GREEN(35086),
+    WRAPPING_PAPER_GREEN_AND_RED(35088),
+    WRAPPING_PAPER_USED(35090),
+    PYJAMA_TOP(35092),
+    PYJAMA_BOTTOMS(35094);
     private final int itemID;
     @Getter
     private final String location = "Toy Box";
