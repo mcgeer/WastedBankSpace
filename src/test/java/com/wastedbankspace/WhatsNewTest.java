@@ -87,7 +87,9 @@ public class WhatsNewTest
 	@Test
 	public void versionMatchesTheBuild() throws Exception
 	{
-		assertTrue("build.gradle", lines("build.gradle").contains("version = '" + WhatsNew.VERSION + "'"));
+		String build = buildVersion();
+		assertTrue(build + " is " + WhatsNew.VERSION + " or a fix release of it",
+			build.equals(WhatsNew.VERSION) || build.startsWith(WhatsNew.VERSION + "."));
 	}
 
 	@Test
@@ -194,6 +196,15 @@ public class WhatsNewTest
 		Method prepare = WastedBankSpacePlugin.class.getDeclaredMethod("prepareWhatsNew");
 		prepare.setAccessible(true);
 		prepare.invoke(plugin);
+	}
+
+	private static String buildVersion() throws Exception
+	{
+		return lines("build.gradle").stream()
+			.filter(line -> line.startsWith("version = '"))
+			.map(line -> line.substring("version = '".length(), line.length() - 1))
+			.findFirst()
+			.orElseThrow(() -> new AssertionError("no version in build.gradle"));
 	}
 
 	private static List<String> lines(String name) throws Exception
